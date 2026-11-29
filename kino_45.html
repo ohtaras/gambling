@@ -113,7 +113,7 @@ footer a{color:inherit}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v92 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v93 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -165,9 +165,13 @@ function utcDay(u){
 function athDayLoad(ad){ return Promise.all([utcDay(addDays(ad,-1)),utcDay(ad)]); }
 function dayIds(ad){ return Object.keys(TIMES).map(Number).filter(function(id){ return athDate(TIMES[id])===ad; }).sort(function(a,b){return a-b;}); }
 /* σιγουρεύει ότι υπάρχουν οι κληρώσεις πριν από το id για τους καυτούς */
-function ensurePrev(id){ var need=[]; for(var i=id-HW;i<id;i++) if(!NUMS[i]){ need.push(i); break; }
-  if(!need.length||!TIMES[id]) return Promise.resolve();
-  return utcDay(new Date(TIMES[id]-86400000).toISOString().slice(0,10)); }
+/* κανόνας: καμία στήλη της πρόβλεψης να μην έχει βγει ολόκληρη τις 2 προηγούμενες μέρες (576 κληρώσεις) */
+var BACK=576, SETS={};
+function setOf(i){ var d=NUMS[i]; if(!d) return null; var z=SETS[i]; if(!z){ z=new Uint8Array(81); d.forEach(function(n){ z[n]=1; }); SETS[i]=z; } return z; }
+function seenAt(col,s){ for(var i=s-1;i>=s-BACK;i--){ var z=setOf(i); if(!z) continue; var ok=true; for(var j=0;j<col.length;j++) if(!z[col[j]]){ ok=false; break; } if(ok) return i; } return 0; }
+function ensurePrev(id){ if(!TIMES[id]) return Promise.resolve(); var miss=false; for(var i=id-BACK;i<id;i++) if(!NUMS[i]){ miss=true; break; }
+  if(!miss) return Promise.resolve();
+  return Promise.all([1,2].map(function(k){ return utcDay(new Date(TIMES[id]-k*86400000).toISOString().slice(0,10)); })); }
 
 /* ---------- καυτοί και ανερχόμενοι, μόνο μέσα στους 45 ---------- */
 function statsAt(id){ var cnt={}, rec={}, have=0, half=Math.floor(HW/2);
@@ -195,9 +199,11 @@ function predict(s){ var st=statsAt(s); if(st.have<Math.min(HW,15)) return null;
         sc+= isOdd(n)?(needO>0?1:-1):(needE>0?1:-1); sc+= isLeft(n)?(needL>0?1:-1):(needR>0?1:-1);
         if(sc>bs){ bs=sc; best=j; } }
       var nn=pool.splice(best,1)[0]; pick.push(nn); rest.push(nn); }
+    var sw=null; if(K>=4){ var was=seenAt(pick,s); if(was){ sw={was:was,none:true};
+      outer: for(var a=rest.length-1;a>=0;a--) for(var j=0;j<pool.length;j++){ var tr=pick.slice(); tr[tr.indexOf(rest[a])]=pool[j]; if(!seenAt(tr,s)){ sw={was:was,out:rest[a],inn:pool[j]}; rest[a]=pool[j]; pick=tr; pool.splice(j,1); break outer; } } } }
     pick.forEach(function(n){ usedAll[n]=1; });
     var cc=pick.slice().sort(function(a,b){return a-b;});
-    cols.push({c:cc, hot:hot, up:rest, odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length}); }
+    cols.push({c:cc, sw:sw, hot:hot, up:rest, odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length}); }
   var hotAll=S40.filter(function(n){ return c[n]>=Math.ceil(HW*0.4); }), upAll=S40.filter(function(n){ return trend(n)>0; }), coldAll=S40.filter(function(n){ return c[n]<=Math.floor(HW*0.1); });
   cols[0].hot.forEach(function(n){ if(hotAll.indexOf(n)<0) hotAll.push(n); });
   var uni={}; cols.forEach(function(x){ x.c.forEach(function(n){ uni[n]=1; }); });
@@ -221,6 +227,7 @@ function board40(p,dr){
 }
 function pct(x){ return Math.round(x*100)+'%'; }
 
+function swNote(col){ var w=col.sw; if(!w) return ''; var t=TIMES[w.was]?hm(TIMES[w.was]):''; return '<br><small style="color:var(--gold)">'+(w.none?'⚠ είχε βγει ολόκληρη στην #'+w.was+' '+t+' και δεν βρέθηκε αλλαγή':'🔄 αντί για '+w.out+' μπήκε το '+w.inn+': η στήλη είχε βγει ολόκληρη στην #'+w.was+' '+t)+'</small>'; }
 function show(id){
   CUR=id; $('nId').value=id;
   var s=ticketStart(id), p=predict(s), dr=NUMS[id]||null, t=TIMES[id], k0=id-s+1;
@@ -233,7 +240,7 @@ function show(id){
   h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>στις στήλες</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span></div>';
   h+='<div class="muted" style="margin-top:8px">4 στήλες των '+K+' (0,50€ η καθεμιά, 2€ ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
   var tw=0; p.cols.forEach(function(col,ci){ var x=hits(col,dr), w=dr?pay(K,x):0; tw+=w;
-    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</span><br><small class="muted">καυτοί '+col.hot.join(', ')+'</small></td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
+    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</span>'+swNote(col)+'<br><small class="muted">καυτοί '+col.hot.join(', ')+'</small></td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
   h+='</table>';
   if(dr) h+='<div class="verdict '+(tw>2?'ok':'')+'">Κέρδη '+eur(tw)+' από 2,00€</div>';
   else h+='<div class="verdict" style="color:var(--gold)">Παίζονται τώρα</div>';
@@ -263,7 +270,7 @@ function renderDay(ad){
 /* ---------- πλοήγηση ---------- */
 function go(id){
   var ensure=TIMES[id]?athDayLoad(athDate(TIMES[id])):fetch(API+'/'+id,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ if(d&&d.drawTime){ TIMES[id]=d.drawTime; return athDayLoad(athDate(d.drawTime)); } }).catch(function(){});
-  return ensure.then(function(){ if(!TIMES[id]) return; return ensurePrev(ticketStart(id)); }).then(function(){ if(!TIMES[id]) return;
+  return ensure.then(function(){ if(!TIMES[id]) return; return Promise.all([ensurePrev(ticketStart(id)),ensurePrev(dayIds(athDate(TIMES[id]))[0])]); }).then(function(){ if(!TIMES[id]) return;
     show(id); var ad=athDate(TIMES[id]); if(ad!==go.day){ go.day=ad; renderDay(ad); } $('nDate').value=ad; });
 }
 function stepTo(dir){ var id=CUR+dir, max=ACTIVE?ACTIVE.drawId:LATEST; if(id>max) return Promise.resolve();
