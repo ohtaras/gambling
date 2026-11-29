@@ -102,8 +102,8 @@ body.hasbar .wrap{padding-bottom:90px}
     <div class="row">
       <label class="f">🧮 Σύστημα<select id="SYS"></select></label>
       <label class="f">🔎 Φίλτρο αριθμών<select id="FLT"></select></label>
-      <label class="f">🔢 Αριθμοί από<select id="POOL"><option value="40">τους 40</option><option value="80">όλους τους 80</option></select></label>
     </div>
+    <label class="tg"><span>🔢 Αριθμοί από <b>όλους τους 80</b> <small class="muted">(κλειστό = από τους 40)</small></span><span class="sw"><input type="checkbox" id="POOL"><span></span></span></label>
     <label class="chk"><input type="checkbox" id="BAL"> Ισορροπία μονών/ζυγών και αριστερών/δεξιών όπως στις τελευταίες κληρώσεις</label>
     <div class="muted" id="fdesc" style="margin-top:8px"></div>
   </div>
@@ -147,7 +147,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v96 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v97 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
 </div>
 <script>
 (function(){
@@ -342,7 +342,7 @@ function renderDay(ad){ renderEval(ad);
 $('SYS').innerHTML=SYSTEMS.map(function(S,i){ return '<option value="'+i+'">'+esc(S.name)+' · '+S.cols.length+' στήλες · '+eur(S.cols.length*0.5)+'</option>'; }).join('');
 $('FLT').innerHTML=FILTERS.map(function(f){ return '<option value="'+f.id+'">'+f.n+'</option>'; }).join('');
 $('SYS').value=String(SYS); $('FLT').value=FLT; $('BAL').checked=BAL;
-$('POOL').value=USE80?'80':'40'; $('POOL').onchange=function(){ lsSet('sy2_80',this.value==='80'?'1':'0'); location.reload(); };
+$('POOL').checked=USE80; $('POOL').onchange=function(){ lsSet('sy2_80',this.checked?'1':'0'); location.reload(); };
 function fdesc(){ var f=FILTERS.filter(function(x){ return x.id===FLT; })[0]; $('fdesc').textContent=f.d; }
 fdesc();
 $('SYS').onchange=function(){ SYS=+this.value; lsSet('sy2_sys',SYS); go.day=null; if(CUR) go(CUR); };
