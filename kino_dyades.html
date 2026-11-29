@@ -73,6 +73,18 @@ footer a{color:inherit}
 .g45 i.m{border-color:var(--tq);color:var(--text)}
 .g45 i.w{background:#3b2a2e;color:#ff8f9a}
 .g45 i.m.w{background:var(--yel);color:#2a2100;border-color:#fff}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.sw{position:relative;width:46px;height:27px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:27px;background:var(--line);transition:.15s}
+.sw span::before{content:'';position:absolute;width:21px;height:21px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+span{background:var(--tq)}
+.sw input:checked+span::before{transform:translateX(19px)}
+#fbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:6px;background:rgba(12,42,51,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--tq);border-radius:16px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
+#fbar button{padding:8px 12px;font-size:16px;font-weight:800}
+#fbar .fi{min-width:0;text-align:center;font-size:12.5px;line-height:1.25;padding:0 6px;cursor:pointer;white-space:nowrap}
+#fbar .fi b{font-size:14px}
+body.hasbar .wrap{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -86,7 +98,7 @@ footer a{color:inherit}
 
   <div class="card" id="c45"><div class="muted">Φόρτωση…</div></div>
 
-  <div class="card">
+  <div class="card" id="navc">
     <h2>🧭 Πλοήγηση</h2>
     <div class="row"><button id="nPrev">◀ Προηγ.</button><button id="nNext">Επόμ. ▶</button><button id="nNow">⏱ Επόμενη κλήρωση</button></div>
     <div class="row" style="margin-top:8px"><button id="dPrev">⏪ Μέρα πίσω</button><button id="dNext">Μέρα μπροστά ⏩</button></div>
@@ -104,6 +116,8 @@ footer a{color:inherit}
       <label class="f">🎟️ Παίζεται για<select id="NK"></select></label>
     </div>
     <p class="muted" style="margin:10px 0 0">Τα 4 κουτάκια μαζί παίζονται ως μία στήλη με 0,50€: οκτάδα όταν οι 8 αριθμοί είναι διαφορετικοί, εφτάδα, εξάδα κ.λπ. όταν κάποιες δυάδες έχουν κοινό αριθμό, με τον πίνακα κερδών του αντίστοιχου παιχνιδιού (οκτάδα: 4/8 = 1€, 5/8 = 5€, 6/8 = 25€, 7/8 = 500€, 8/8 = 7.500€). Τα δελτία της ημέρας ξεκινούν στις 00:00 και ανανεώνονται κάθε Ν κληρώσεις. Οι καυτές δυάδες κάθε δελτίου βρίσκονται μόνο με τις κληρώσεις πριν από αυτό.</p>
+    <label class="tg"><span>🧭 Εμφάνιση του μπλοκ πλοήγησης</span><span class="sw"><input type="checkbox" id="tNav"><span></span></span></label>
+    <label class="tg"><span>📌 Πλωτή μπάρα πλοήγησης κάτω στην οθόνη</span><span class="sw"><input type="checkbox" id="tFbar"><span></span></span></label>
   </div>
 
   <div class="card" id="day"><div class="muted">Φόρτωση ημέρας…</div></div>
@@ -117,7 +131,8 @@ footer a{color:inherit}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v82 · 27/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_systada.html">🧩 Συστάδα</a></footer>
+  <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v95 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_systada.html">🧩 Συστάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -259,6 +274,17 @@ fetch(API+'/last/2',{cache:'no-store'}).then(function(r){return r.json();}).then
   ACTIVE=a.filter(function(d){return d.status!=='results';})[0]||null; addDraws(a); return athDayLoad(athDate(Date.now())); })
 .then(function(){ status(); return go(ACTIVE?ACTIVE.drawId:LATEST); }).then(schedule)
 .catch(function(e){ $('st').textContent='Σφάλμα φόρτωσης: '+e.message; });
+/* ---------- πλωτή πλοήγηση και εμφάνιση/απόκρυψη μπλοκ ---------- */
+(function(){ var NO={nav:true,fbar:true};
+  ['nav','fbar'].forEach(function(k){ var v=lsGet('dy_nav_'+k); if(v!==null) NO[k]=v==='1'; });
+  function rend(){ $('navc').style.display=NO.nav?'':'none'; $('fbar').style.display=NO.fbar?'flex':'none'; document.body.classList.toggle('hasbar',NO.fbar); }
+  [['tNav','nav'],['tFbar','fbar']].forEach(function(a){ var c=$(a[0]); c.checked=NO[a[1]]; c.addEventListener('change',function(){ NO[a[1]]=c.checked; lsSet('dy_nav_'+a[1],c.checked?'1':'0'); rend(); }); });
+  $('fPrev').onclick=function(){ $('nPrev').click(); }; $('fNext').onclick=function(){ $('nNext').click(); }; $('fNow').onclick=function(){ $('nNow').click(); };
+  $('fInfo').onclick=function(){ $('view').scrollIntoView({behavior:'smooth'}); };
+  var last='';
+  setInterval(function(){ if(!NO.fbar||typeof CUR==='undefined'||!CUR) return; var t=TIMES[CUR], k=(t?hm(t):'')+'|'+CUR+'|'+(NUMS[CUR]?1:0); if(k===last) return; last=k;
+    $('fInfo').innerHTML='<b>#'+CUR+'</b><br>'+(t?hm(t):'')+(NUMS[CUR]?'':' · παίζεται'); },400);
+  rend(); })();
 })();
 </script>
 </body>
