@@ -89,6 +89,7 @@ tr.me td{background:rgba(255,209,102,.12)}
 
   <div class="card" id="view"><div class="muted">Φόρτωση…</div></div>
 
+  <div class="card" id="day"><div class="muted">Φόρτωση…</div></div>
   <div class="card" id="cmp"><div class="muted">Φόρτωση…</div></div>
 
   <div class="card">
@@ -120,7 +121,7 @@ tr.me td{background:rgba(255,209,102,.12)}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v90 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v91 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
 </div>
 <script>
 (function(){
@@ -256,7 +257,27 @@ function show(id){
 function bindBoard(){ var bb=$('b40'); if(bb&&FLT==='me') bb.onclick=function(e){ var t=e.target.closest('i[data-n]'); if(!t) return; var n=+t.dataset.n, i=MINE.indexOf(n); if(i>=0) MINE.splice(i,1); else MINE.push(n); lsSet('sy2_me',JSON.stringify(MINE)); go.day=null; if(CUR) go(CUR); };
   var c=$('meClr'); if(c) c.onclick=function(){ MINE=[]; lsSet('sy2_me','[]'); go.day=null; if(CUR) go(CUR); }; }
 /* ---------- σύγκριση φίλτρων για την ημέρα ---------- */
-function renderDay(ad){
+function renderEval(ad){
+  var all=dayIds(ad), ids=all.filter(function(i){ return NUMS[i]; });
+  if(!ids.length){ $('day').innerHTML='<h2>📊 Αξιολόγηση ημέρας</h2><div class="muted">Καμία κλήρωση αυτή τη μέρα.</div>'; return; }
+  var S=SYSTEMS[SYS], K=S.k, NC=S.cols.length, st=NC*0.5, first=all[0], T={}, order=[], dist=new Array(K+1).fill(0), win=0, n=0, met=0, metc={};
+  ids.forEach(function(i){ var s=first+Math.floor((i-first)/NK)*NK; if(!T[s]){ T[s]={s:s,b:build(FLT,s),rows:[],win:0,mx:0}; order.push(s); }
+    var tk=T[s]; if(!tk.b) return; var d=NUMS[i], w=0, best=0;
+    tk.b.cols.forEach(function(c){ var q=colHits(c,d); dist[q]++; w+=pay(K,q); if(q>best) best=q; });
+    var hb=tk.b.base.filter(function(x){ return d.indexOf(x)>=0; }).length, m=metOf(S,hb); if(m){ met++; metc[m]=(metc[m]||0)+1; }
+    tk.rows.push({hb:hb,best:best,m:m,w:w}); tk.win+=w; tk.mx=Math.max(tk.mx,best); win+=w; n++; });
+  var stake=n*st, net=win-stake, ev=evPay(K)*n*NC, mx=Math.max.apply(null,dist.concat([1]));
+  var h='<h2>📊 Αξιολόγηση ημέρας · '+esc(fmtDay(TIMES[ids[0]]))+'</h2><div class="muted">'+esc(S.name)+' · φίλτρο '+FILTERS.filter(function(x){return x.id===FLT;})[0].n+'</div>';
+  h+='<div class="stats"><div><small>Καθαρό</small><b class="'+(net>=0?'ok':'no')+'">'+(net>=0?'+':'')+eur(net)+'</b></div><div><small>Παίχτηκαν</small><b>'+eur(stake)+'</b><small>'+n+' κληρώσεις × '+NC+' στήλες</small></div><div><small>Κέρδη</small><b>'+eur(win)+'</b><small>η τύχη δίνει κατά μέσο όρο '+eur(ev)+'</small></div><div><small>Πιάστηκε ο όρος</small><b>'+met+'</b><small>'+(Object.keys(metc).sort(function(a,b){return b-a;}).map(function(t){ return metc[t]+' φορές σίγουρο '+t+'/'+K; }).join(' · ')||'καμία φορά')+'</small></div></div>';
+  h+='<table><tr><th>Επιτυχίες (όλες οι στήλες)</th><th>Φορές</th></tr>';
+  for(var k=0;k<=K;k++) if(dist[k]||pay(K,k)) h+='<tr><td>'+k+'/'+K+(pay(K,k)?' <small class="muted">'+eur(pay(K,k))+'</small>':'')+'</td><td><span class="bar'+(good(K,k)?' hi':'')+'" style="width:'+(dist[k]?Math.max(4,150*dist[k]/mx):0)+'px"></span> '+dist[k]+' <small class="muted">(τύχη '+(pHit(K,k)*n*NC).toFixed(1).replace('.',',')+')</small></td></tr>';
+  h+='</table><table><tr><th>Ώρα</th><th>Ανά κλήρωση: πόσοι από τη βάση / καλύτερη στήλη</th><th class="c">Κέρδη</th></tr>';
+  order.slice().reverse().forEach(function(s){ var tk=T[s]; if(!tk.b) return;
+    h+='<tr class="go" data-id="'+s+'"><td>'+(TIMES[s]?hm(TIMES[s]):'')+'<br><small>#'+s+'</small></td><td><span class="nums">'+tk.rows.map(function(r){ return (r.m?'<b class="ok">':'')+r.hb+'/'+S.v+(r.m?' ✓</b>':'')+' <small class="muted">·</small> '+(good(K,r.best)?'<b class="ok">'+r.best+'</b>':r.best); }).join(' &nbsp;| ')+'</span></td><td class="c '+(tk.win>tk.rows.length*st?'ok':'')+'"><b>'+eur(tk.win)+'</b><br><small>καλύτερο '+tk.mx+'/'+K+'</small></td></tr>'; });
+  $('day').innerHTML=h+'</table><div class="muted">✓ = πιάστηκε ο όρος του συστήματος. Πάτα μια γραμμή για να ανοίξει το δελτίο.</div>';
+}
+$('day').addEventListener('click',function(e){ var tr=e.target.closest('tr.go'); if(!tr) return; go(+tr.dataset.id).then(function(){ $('view').scrollIntoView({behavior:'smooth'}); }); });
+function renderDay(ad){ renderEval(ad);
   var all=dayIds(ad), ids=all.filter(function(i){ return NUMS[i]; });
   if(!ids.length){ $('cmp').innerHTML='<h2>📊 Σύγκριση φίλτρων</h2><div class="muted">Καμία κλήρωση αυτή τη μέρα.</div>'; return; }
   var S=SYSTEMS[SYS], st=S.cols.length*0.5, first=all[0], rows=[];
