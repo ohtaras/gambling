@@ -85,6 +85,13 @@ footer a{color:inherit}
 #fbar .fi{min-width:0;text-align:center;font-size:12.5px;line-height:1.25;padding:0 6px;cursor:pointer;white-space:nowrap}
 #fbar .fi b{font-size:14px}
 body.hasbar .wrap{padding-bottom:90px}
+.card.hid{display:none}
+.card.cl>:first-child{cursor:pointer}
+.card.cl>:first-child::after{content:' ▾';opacity:.55;font-size:.85em}
+.card.cl.col>:first-child::after{content:' ▸ ανοίγει';opacity:.55;font-size:12px;font-weight:600}
+.card.col>:not(:first-child){display:none}
+.card.col{padding-top:10px;padding-bottom:10px}
+#areas .tg small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -116,6 +123,8 @@ body.hasbar .wrap{padding-bottom:90px}
       <label class="f">🎟️ Παίζεται για<select id="NK"></select></label>
     </div>
     <p class="muted" style="margin:10px 0 0">Τα 4 κουτάκια μαζί παίζονται ως μία στήλη με 0,50€: οκτάδα όταν οι 8 αριθμοί είναι διαφορετικοί, εφτάδα, εξάδα κ.λπ. όταν κάποιες δυάδες έχουν κοινό αριθμό, με τον πίνακα κερδών του αντίστοιχου παιχνιδιού (οκτάδα: 4/8 = 1€, 5/8 = 5€, 6/8 = 25€, 7/8 = 500€, 8/8 = 7.500€). Τα δελτία της ημέρας ξεκινούν στις 00:00 και ανανεώνονται κάθε Ν κληρώσεις. Οι καυτές δυάδες κάθε δελτίου βρίσκονται μόνο με τις κληρώσεις πριν από αυτό.</p>
+    <div class="muted" style="margin-top:12px">👁️ <b>Περιοχές της οθόνης</b> · πάτα τον τίτλο κάθε μπλοκ για να μαζέψει ή να ανοίξει· εδώ κρύβεις όποιο δεν θέλεις να βλέπεις.</div>
+    <div id="areas"></div>
     <label class="tg"><span>🧭 Εμφάνιση του μπλοκ πλοήγησης</span><span class="sw"><input type="checkbox" id="tNav"><span></span></span></label>
     <label class="tg"><span>📌 Πλωτή μπάρα πλοήγησης κάτω στην οθόνη</span><span class="sw"><input type="checkbox" id="tFbar"><span></span></span></label>
   </div>
@@ -132,7 +141,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v95 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_systada.html">🧩 Συστάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v96 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_systada.html">🧩 Συστάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -274,6 +283,20 @@ fetch(API+'/last/2',{cache:'no-store'}).then(function(r){return r.json();}).then
   ACTIVE=a.filter(function(d){return d.status!=='results';})[0]||null; addDraws(a); return athDayLoad(athDate(Date.now())); })
 .then(function(){ status(); return go(ACTIVE?ACTIVE.drawId:LATEST); }).then(schedule)
 .catch(function(e){ $('st').textContent='Σφάλμα φόρτωσης: '+e.message; });
+/* ---------- περιοχές: μάζεμα και εμφάνιση/απόκρυψη ---------- */
+(function(){ var cards=[].slice.call(document.querySelectorAll('.wrap > .card')), st={};
+  try{ st=JSON.parse(lsGet('dy_nav_areas')||'{}'); }catch(e){ st={}; }
+  function save(){ lsSet('dy_nav_areas',JSON.stringify(st)); }
+  var list=cards.filter(function(c){ return c.id!=='navc'&&!c.querySelector('#areas'); });
+  function name(c,i){ var f=c.firstElementChild, t=f?f.textContent.replace(/[▾▸]/g,'').trim():''; t=t.split('·')[0].trim(); if(c.id==='view'&&!/Κλήρωση|🧭/.test(t)) t=t||'Κλήρωση'; if(/^Κλήρωση #/.test(t)) t='🎯 Κλήρωση και πίνακας'; if(c.querySelector('#st')) t='📡 Κατάσταση ενημέρωσης'; return (t||('Περιοχή '+(i+1))).slice(0,48); }
+  var h=''; list.forEach(function(c,i){ var k='c'+cards.indexOf(c); c.dataset.ak=k; c.classList.add('cl'); var s=st[k]||{};
+    if(s.h) c.classList.add('hid'); if(s.c) c.classList.add('col');
+    h+='<label class="tg"><span id="an_'+k+'">'+esc(name(c,i))+'</span><span class="sw"><input type="checkbox" data-k="'+k+'"'+(s.h?'':' checked')+'><span></span></span></label>'; });
+  $('areas').innerHTML=h;
+  $('areas').addEventListener('change',function(e){ var k=e.target.dataset.k; if(!k) return; var c=document.querySelector('.card[data-ak="'+k+'"]'); st[k]=st[k]||{}; st[k].h=!e.target.checked; c.classList.toggle('hid',st[k].h); save(); });
+  document.addEventListener('click',function(e){ var f=e.target.closest('.card.cl > :first-child'); if(!f||e.target.closest('button,a,input,select,label,[data-id],[data-n]')) return; var c=f.parentNode, k=c.dataset.ak; st[k]=st[k]||{}; st[k].c=!c.classList.contains('col'); c.classList.toggle('col',st[k].c); save(); });
+  setInterval(function(){ list.forEach(function(c,i){ var el=$('an_'+c.dataset.ak), n=name(c,i); if(el&&el.textContent!==n&&!/Φόρτωση/.test(n)) el.textContent=n; }); },2000);
+})();
 /* ---------- πλωτή πλοήγηση και εμφάνιση/απόκρυψη μπλοκ ---------- */
 (function(){ var NO={nav:true,fbar:true};
   ['nav','fbar'].forEach(function(k){ var v=lsGet('dy_nav_'+k); if(v!==null) NO[k]=v==='1'; });
