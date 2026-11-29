@@ -121,7 +121,7 @@ tr.me td{background:rgba(255,209,102,.12)}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v91 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v92 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
 </div>
 <script>
 (function(){
@@ -135,6 +135,8 @@ var S45=[27,28,30,31,33,34,35,36,37,40,41,44,45,46,47,48,49,50,51,53,54,55,56,57
 var IN45={}; S45.forEach(function(n){ IN45[n]=1; });
 /* οι 40: οι 45 χωρίς το 40, 44, 67, 69, 77· σε όλο το ιστορικό μόνο 2 κληρώσεις έφεραν λιγότερους από 3 */
 var S40=[27,28,30,31,33,34,35,36,37,41,45,46,47,48,49,50,51,53,54,55,56,57,58,59,61,62,63,64,65,66,68,70,71,72,73,74,75,76,78,79];
+/* διάταξη 8×5: οι αριθμοί που βγαίνουν συχνότερα μαζί μπαίνουν δίπλα-δίπλα (από το ιστορικό) */
+var LAY40=[51,33,27,45,79,68,54,46,61,58,47,72,57,55,76,28,66,73,64,62,37,56,63,53,78,75,70,41,50,65,34,30,35,31,48,74,59,49,36,71];
 var IN40={}; S40.forEach(function(n){ IN40[n]=1; });
 function isOdd(n){ return n%2===1; } function isLeft(n){ var u=n%10; return u>=1&&u<=5; }
 
@@ -229,7 +231,7 @@ function ticketStart(id){ var ad=athDate(TIMES[id]), ids=dayIds(ad), first=ids[0
 /* ---------- εμφάνιση ---------- */
 function board40(b,dr){ var h='<div class="grid g8'+(FLT==='me'?' tap':'')+'" id="b40">', hs={}, cs={}, us={};
   if(b){ var c=b.st.cnt, r=b.st.rec; S40.forEach(function(n){ if(c[n]>=Math.ceil(HW*0.4)) hs[n]=1; else if(c[n]<=Math.floor(HW*0.1)) cs[n]=1; else if(2*r[n]-c[n]>0) us[n]=1; }); }
-  S40.forEach(function(n){ var cl=[]; if(b&&b.base.indexOf(n)>=0) cl.push('in'); if(dr&&dr.indexOf(n)>=0) cl.push('w'); if(FLT==='me'&&MINE.indexOf(n)>=0) cl.push('pick');
+  LAY40.forEach(function(n){ var cl=[]; if(b&&b.base.indexOf(n)>=0) cl.push('in'); if(dr&&dr.indexOf(n)>=0) cl.push('w'); if(FLT==='me'&&MINE.indexOf(n)>=0) cl.push('pick');
     if(hs[n]) cl.push('hot'); else if(cs[n]) cl.push('cold'); else if(us[n]) cl.push('up');
     h+='<i class="'+cl.join(' ')+'" data-n="'+n+'">'+n+'</i>'; });
   return h+'</div>'; }
