@@ -66,7 +66,7 @@ footer a{color:inherit}
 <body>
 <div class="wrap">
   <header><img src="img/allwyn.png" alt=""><h1>4️⃣ Οι 45 ΚΙΝΟ</h1></header>
-  <p class="lead">Μόνο οι <b>45 αριθμοί</b> που σε όλο το ιστορικό (651.211 κληρώσεις) έβγαζαν πάντα τουλάχιστον 4 ανά κλήρωση, σε πίνακα <b>9 × 5</b>. Σε κάθε κλήρωση φαίνονται μόνο όσοι από αυτούς βγήκαν. Ο πίνακας των 45 είναι μόνο για να βλέπεις. Η πρόβλεψη βγαίνει από τους <b>40</b> (πίνακας 8 × 5, με ενδείξεις καυτοί / τείνουν / κρύοι): <b>1–2 καυτοί</b> και οι υπόλοιποι από όσους <b>τείνουν να γίνουν καυτοί</b>, με την αναλογία <b>μονών/ζυγών</b> και <b>αριστερών/δεξιών</b> των τελευταίων κληρώσεων, με όσους αριθμούς διαλέξεις (1–12).</p>
+  <p class="lead">Μόνο οι <b>45 αριθμοί</b> που σε όλο το ιστορικό (651.211 κληρώσεις) έβγαζαν πάντα τουλάχιστον 4 ανά κλήρωση, σε πίνακα <b>9 × 5</b>. Σε κάθε κλήρωση φαίνονται μόνο όσοι από αυτούς βγήκαν. Ο πίνακας των 45 είναι μόνο για να βλέπεις. Η πρόβλεψη βγαίνει από τους <b>40</b> (πίνακας 8 × 5, με ενδείξεις καυτοί / τείνουν / κρύοι): <b>1–2 καυτοί</b> και οι υπόλοιποι από όσους <b>τείνουν να γίνουν καυτοί</b>, με την αναλογία <b>μονών/ζυγών</b> και <b>αριστερών/δεξιών</b> των τελευταίων κληρώσεων, με όσους αριθμούς διαλέξεις (1–12). Κάθε δελτίο δίνει <b>4 διαφορετικές στήλες</b> (Α–Δ), η καθεμιά με άλλους καυτούς.</p>
 
   <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση κληρώσεων…</span></div></div>
 
@@ -113,7 +113,7 @@ footer a{color:inherit}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v87 · 28/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v88 · 28/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -172,29 +172,37 @@ function statsAt(id){ var cnt={}, rec={}, have=0, half=Math.floor(HW/2);
   S40.forEach(function(n){ cnt[n]=0; rec[n]=0; });
   for(var i=id-HW;i<id;i++){ var d=NUMS[i]; if(!d) continue; have++; d.forEach(function(n){ if(IN40[n]){ cnt[n]++; if(i>=id-half) rec[n]++; } }); }
   return {cnt:cnt,rec:rec,have:have,half:half}; }
+var NCOL=4;
 function predict(s){ var st=statsAt(s); if(st.have<Math.min(HW,15)) return null;
   var c=st.cnt, r=st.rec, trend=function(n){ return 2*r[n]-c[n]; };
   /* μονά/ζυγά και αριστερά/δεξιά: η αναλογία ανάμεσα στους αριθμούς των 40 που βγήκαν στις τελευταίες κληρώσεις */
   var tot=0, odd=0, left=0; S40.forEach(function(n){ tot+=c[n]; if(isOdd(n)) odd+=c[n]; if(isLeft(n)) left+=c[n]; });
   var fOdd=tot?odd/tot:0.5, fLeft=tot?left/tot:0.5, tOdd=Math.round(K*fOdd), tLeft=Math.round(K*fLeft);
   var byHot=S40.slice().sort(function(a,b){ return c[b]-c[a]||trend(b)-trend(a)||a-b; });
-  var nh=Math.min(K,K>=6?2:1), hot=byHot.slice(0,nh), used={}; hot.forEach(function(n){ used[n]=1; });
-  var pool=S40.filter(function(n){ return !used[n]; }).sort(function(a,b){ var ta=trend(a)>0?1:0, tb=trend(b)>0?1:0; return tb-ta||trend(b)-trend(a)||c[b]-c[a]||a-b; });
-  var pick=hot.slice(), rest=[];
-  while(pick.length<K&&pool.length){
-    var o=pick.filter(isOdd).length, l=pick.filter(isLeft).length, left_=K-pick.length;
-    var needO=tOdd-o, needE=(K-tOdd)-(pick.length-o), needL=tLeft-l, needR=(K-tLeft)-(pick.length-l), best=-1, bs=-1e9;
-    for(var j=0;j<pool.length;j++){ var n=pool[j], sc=-j*0.01;
-      sc+= isOdd(n)?(needO>0?1:-1):(needE>0?1:-1); sc+= isLeft(n)?(needL>0?1:-1):(needR>0?1:-1);
-      if(sc>bs){ bs=sc; best=j; } }
-    var nn=pool.splice(best,1)[0]; pick.push(nn); rest.push(nn); }
+  var nh=Math.min(K,K>=6?2:1), usedAll={}, cols=[];
+  for(var ci=0;ci<NCOL;ci++){
+    var hot=byHot.slice(ci*nh,ci*nh+nh), used={}; hot.forEach(function(n){ used[n]=1; });
+    var pool=S40.filter(function(n){ return !used[n]&&!usedAll[n]; }), extra=S40.filter(function(n){ return !used[n]&&usedAll[n]; });
+    var ord=function(a,b){ var ta=trend(a)>0?1:0, tb=trend(b)>0?1:0; return tb-ta||trend(b)-trend(a)||c[b]-c[a]||a-b; };
+    pool.sort(ord); extra.sort(ord); pool=pool.concat(extra);
+    var pick=hot.slice(), rest=[];
+    while(pick.length<K&&pool.length){
+      var o=pick.filter(isOdd).length, l=pick.filter(isLeft).length;
+      var needO=tOdd-o, needE=(K-tOdd)-(pick.length-o), needL=tLeft-l, needR=(K-tLeft)-(pick.length-l), best=-1, bs=-1e9;
+      for(var j=0;j<pool.length;j++){ var n=pool[j], sc=-j*0.01;
+        sc+= isOdd(n)?(needO>0?1:-1):(needE>0?1:-1); sc+= isLeft(n)?(needL>0?1:-1):(needR>0?1:-1);
+        if(sc>bs){ bs=sc; best=j; } }
+      var nn=pool.splice(best,1)[0]; pick.push(nn); rest.push(nn); }
+    pick.forEach(function(n){ usedAll[n]=1; });
+    var cc=pick.slice().sort(function(a,b){return a-b;});
+    cols.push({c:cc, hot:hot, up:rest, odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length}); }
   var hotAll=S40.filter(function(n){ return c[n]>=Math.ceil(HW*0.4); }), upAll=S40.filter(function(n){ return trend(n)>0; }), coldAll=S40.filter(function(n){ return c[n]<=Math.floor(HW*0.1); });
-  hot.forEach(function(n){ if(hotAll.indexOf(n)<0) hotAll.push(n); });
-  var cc=pick.slice().sort(function(a,b){return a-b;});
-  return {hot:hot, up:rest, c:cc, st:st, hotAll:hotAll, upAll:upAll, coldAll:coldAll, fOdd:fOdd, fLeft:fLeft,
-          odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length}; }
+  cols[0].hot.forEach(function(n){ if(hotAll.indexOf(n)<0) hotAll.push(n); });
+  var uni={}; cols.forEach(function(x){ x.c.forEach(function(n){ uni[n]=1; }); });
+  return {cols:cols, c:Object.keys(uni).map(Number).sort(function(a,b){return a-b;}), hot:cols[0].hot, st:st, hotAll:hotAll, upAll:upAll, coldAll:coldAll, fOdd:fOdd, fLeft:fLeft}; }
 function ticketStart(id){ var ad=athDate(TIMES[id]), ids=dayIds(ad), first=ids[0]; return first+Math.floor((id-first)/NK)*NK; }
-function hits(p,d){ return d?p.c.filter(function(n){ return d.indexOf(n)>=0; }).length:null; }
+function hits(col,d){ return d?col.c.filter(function(n){ return d.indexOf(n)>=0; }).length:null; }
+function drawWin(p,d){ var w=0; p.cols.forEach(function(col){ w+=pay(K,hits(col,d)); }); return w; }
 
 /* ---------- εμφάνιση ---------- */
 function board45(dr){
@@ -218,15 +226,16 @@ function show(id){
   $('view').innerHTML=head+'<div class="muted" style="margin-top:6px">4️⃣ Οι 45'+(dr?' · βγήκαν <b>'+in45.length+'</b>':'')+'</div>'+board45(dr);
   var h='<h2>3️⃣ Οι 40 · ενδείξεις και πρόβλεψη</h2><div class="muted">Οι 45 χωρίς το 40, 44, 67, 69, 77. Σε όλο το ιστορικό έβγαλαν τουλάχιστον 3 σε κάθε κλήρωση εκτός από 2 (20/04/2023, 14/04/2024).'+(dr?' Τώρα βγήκαν <b>'+in40.length+'</b> από τους 40.':'')+'</div>';
   if(!p){ $('c40').innerHTML=h+board40(null,dr)+'<div class="muted">Δεν υπάρχουν αρκετές προηγούμενες κληρώσεις.</div>'; return; }
-  var x=hits(p,dr);
   h+=board40(p,dr);
-  h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>πρόβλεψη</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span></div>';
-  h+='<div style="margin-top:8px">Στήλη '+K+(K===1?' αριθμού':' αριθμών')+': <span class="nums">'+p.c.join(' ')+'</span> <span class="muted">· καυτοί '+p.hot.join(', ')+'</span></div>';
-  h+='<div class="muted">Μονά/ζυγά '+p.odd+'/'+(K-p.odd)+' (τελευταίες: '+pct(p.fOdd)+' μονά) · αριστερά/δεξιά '+p.left+'/'+(K-p.left)+' (τελευταίες: '+pct(p.fLeft)+' αριστερά)</div>';
-  if(dr) h+='<div class="verdict '+(good(K,x)?'ok':'')+'">'+x+'/'+K+(pay(K,x)?' · '+eur(pay(K,x)):'')+'</div>';
-  else h+='<div class="verdict" style="color:var(--gold)">Παίζεται τώρα</div>';
-  if(NK>1){ var rows=[],won=0; for(var i=s;i<s+NK;i++){ var d=NUMS[i]; if(!d) continue; var q=hits(p,d); won+=pay(K,q); rows.push('<span class="chip'+(i===id?' cur':'')+(good(K,q)?' good':'')+'" data-id="'+i+'">'+(TIMES[i]?hm(TIMES[i]):'#'+i)+'<br><b>'+q+'</b></span>'); }
-    h+='<div class="muted">🎟️ Δελτίο '+NK+' κληρώσεων από την #'+s+(TIMES[s]?' ('+hm(TIMES[s])+')':'')+' · αυτή είναι η <b>'+k0+'η από '+NK+'</b> · παίχτηκαν '+rows.length+' ('+eur(rows.length*0.5)+') · κέρδη '+eur(won)+'</div><div class="chips">'+rows.join('')+'</div>'; }
+  h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>στις στήλες</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span></div>';
+  h+='<div class="muted" style="margin-top:8px">4 στήλες των '+K+' (0,50€ η καθεμιά, 2€ ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
+  var tw=0; p.cols.forEach(function(col,ci){ var x=hits(col,dr), w=dr?pay(K,x):0; tw+=w;
+    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</span><br><small class="muted">καυτοί '+col.hot.join(', ')+'</small></td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
+  h+='</table>';
+  if(dr) h+='<div class="verdict '+(tw>2?'ok':'')+'">Κέρδη '+eur(tw)+' από 2,00€</div>';
+  else h+='<div class="verdict" style="color:var(--gold)">Παίζονται τώρα</div>';
+  if(NK>1){ var rows=[],won=0; for(var i=s;i<s+NK;i++){ var d=NUMS[i]; if(!d) continue; var w2=drawWin(p,d); won+=w2; rows.push('<span class="chip'+(i===id?' cur':'')+(w2>2?' good':'')+'" data-id="'+i+'">'+(TIMES[i]?hm(TIMES[i]):'#'+i)+'<br><b>'+eur(w2)+'</b></span>'); }
+    h+='<div class="muted">🎟️ Δελτίο '+NK+' κληρώσεων από την #'+s+(TIMES[s]?' ('+hm(TIMES[s])+')':'')+' · αυτή είναι η <b>'+k0+'η από '+NK+'</b> · παίχτηκαν '+rows.length+' × 4 στήλες ('+eur(rows.length*2)+') · κέρδη '+eur(won)+'</div><div class="chips">'+rows.join('')+'</div>'; }
   h+='<div class="muted" style="margin-top:8px">Έλεγχος σε 200.000 κληρώσεις: στην επόμενη κλήρωση βγήκαν οι καυτοί 24,9%, όσοι τείνουν 25,1%, οι κρύοι 25,1%, οι γείτονες καυτών 25,1% · η τύχη δίνει 25%.</div>';
   $('c40').innerHTML=h;
 }
@@ -235,15 +244,16 @@ function renderDay(ad){
   if(!ids.length){ $('day').innerHTML='<h2>📊 Αξιολόγηση ημέρας</h2><div class="muted">Καμία κλήρωση αυτή τη μέρα.</div>'; return; }
   var first=dayIds(ad)[0], T={}, dist=new Array(K+1).fill(0), win=0, n=0;
   ids.forEach(function(i){ var s=first+Math.floor((i-first)/NK)*NK; if(!T[s]){ var p=predict(s); T[s]={s:s,p:p,rows:[],win:0,mx:0}; }
-    var tk=T[s]; if(!tk.p) return; var q=hits(tk.p,NUMS[i]); tk.rows.push(q); tk.win+=pay(K,q); tk.mx=Math.max(tk.mx,q); dist[q]++; win+=pay(K,q); n++; });
-  var stake=n*0.5, net=win-stake, ev=evPay(K)*n, tks=Object.keys(T).map(function(k){return T[k];}).filter(function(t){return t.p;});
+    var tk=T[s]; if(!tk.p) return; var w=0, best=0; tk.p.cols.forEach(function(col){ var q=hits(col,NUMS[i]); dist[q]++; w+=pay(K,q); if(q>best) best=q; });
+    tk.rows.push(best); tk.win+=w; tk.mx=Math.max(tk.mx,best); win+=w; n++; });
+  var stake=n*2, net=win-stake, ev=evPay(K)*n*4, tks=Object.keys(T).map(function(k){return T[k];}).filter(function(t){return t.p;});
   var mx=Math.max.apply(null,dist.concat([1]));
   var h='<h2>📊 Αξιολόγηση ημέρας · '+esc(fmtDay(TIMES[ids[0]]))+'</h2>';
-  h+='<div class="stats"><div><small>Καθαρό</small><b class="'+(net>=0?'ok':'no')+'">'+(net>=0?'+':'')+eur(net)+'</b></div><div><small>Παίχτηκαν</small><b>'+eur(stake)+'</b><small>'+n+' κληρώσεις · '+tks.length+' δελτία</small></div><div><small>Κέρδη</small><b>'+eur(win)+'</b><small>η τύχη δίνει κατά μέσο όρο '+eur(ev)+'</small></div></div>';
-  h+='<table><tr><th>Επιτυχίες</th><th>Κληρώσεις</th></tr>';
-  for(var k=0;k<=K;k++) if(dist[k]||pay(K,k)) h+='<tr><td>'+k+'/'+K+(pay(K,k)?' <small class="muted">'+eur(pay(K,k))+'</small>':'')+'</td><td><span class="bar'+(good(K,k)?' hi':'')+'" style="width:'+(dist[k]?Math.max(4,150*dist[k]/mx):0)+'px"></span> '+dist[k]+' <small class="muted">(τύχη '+(pHit(K,k)*n).toFixed(1).replace('.',',')+')</small></td></tr>';
-  h+='</table><table><tr><th>Ώρα</th><th>Συστάδα · επιτυχίες ανά κλήρωση</th><th class="c">Κέρδη</th></tr>';
-  tks.slice().reverse().forEach(function(tk){ h+='<tr class="go" data-id="'+tk.s+'"><td>'+(TIMES[tk.s]?hm(TIMES[tk.s]):'')+'<br><small>#'+tk.s+'</small></td><td><span class="nums" style="font-size:12.5px">'+tk.p.c.join(' ')+'</span> <small class="muted">· καυτοί '+tk.p.hot.join(', ')+'</small><br><span class="nums">'+tk.rows.map(function(q){ return good(K,q)?'<b class="ok">'+q+'</b>':q; }).join(' ')+'</span></td><td class="c '+(tk.win>tk.rows.length*0.5?'ok':'')+'"><b>'+eur(tk.win)+'</b><br><small>καλύτερο '+tk.mx+'/'+K+'</small></td></tr>'; });
+  h+='<div class="stats"><div><small>Καθαρό</small><b class="'+(net>=0?'ok':'no')+'">'+(net>=0?'+':'')+eur(net)+'</b></div><div><small>Παίχτηκαν</small><b>'+eur(stake)+'</b><small>'+n+' κληρώσεις × 4 στήλες</small></div><div><small>Κέρδη</small><b>'+eur(win)+'</b><small>η τύχη δίνει κατά μέσο όρο '+eur(ev)+'</small></div></div>';
+  h+='<table><tr><th>Επιτυχίες (όλες οι στήλες)</th><th>Φορές</th></tr>';
+  for(var k=0;k<=K;k++) if(dist[k]||pay(K,k)) h+='<tr><td>'+k+'/'+K+(pay(K,k)?' <small class="muted">'+eur(pay(K,k))+'</small>':'')+'</td><td><span class="bar'+(good(K,k)?' hi':'')+'" style="width:'+(dist[k]?Math.max(4,150*dist[k]/mx):0)+'px"></span> '+dist[k]+' <small class="muted">(τύχη '+(pHit(K,k)*n*4).toFixed(1).replace('.',',')+')</small></td></tr>';
+  h+='</table><table><tr><th>Ώρα</th><th>Καλύτερη στήλη ανά κλήρωση</th><th class="c">Κέρδη</th></tr>';
+  tks.slice().reverse().forEach(function(tk){ h+='<tr class="go" data-id="'+tk.s+'"><td>'+(TIMES[tk.s]?hm(TIMES[tk.s]):'')+'<br><small>#'+tk.s+'</small></td><td><small class="muted">καυτοί '+tk.p.hot.join(', ')+' …</small><br><span class="nums">'+tk.rows.map(function(q){ return good(K,q)?'<b class="ok">'+q+'</b>':q; }).join(' ')+'</span></td><td class="c '+(tk.win>tk.rows.length*2?'ok':'')+'"><b>'+eur(tk.win)+'</b><br><small>καλύτερο '+tk.mx+'/'+K+'</small></td></tr>'; });
   $('day').innerHTML=h+'</table><div class="muted">Πάτα μια γραμμή για να ανοίξει το δελτίο.</div>';
 }
 
