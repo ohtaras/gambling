@@ -97,9 +97,9 @@ footer a{color:inherit}
     <div class="row">
       <label class="f">🎯 Αριθμοί στη στήλη<select id="K"></select></label>
       <label class="f">🎟️ Παίζεται για<select id="NK"></select></label>
-      <label class="f">🔥 Καυτός = πιο συχνός στις<select id="HW"><option value="20">20 τελευταίες</option><option value="50">50 τελευταίες</option><option value="100">100 τελευταίες</option></select></label>
+      <label class="f">🔥 Καυτός = πιο συχνός στις<select id="HW"><option value="5">5 τελευταίες</option><option value="10">10 τελευταίες</option><option value="20">20 τελευταίες</option><option value="50">50 τελευταίες</option><option value="100">100 τελευταίες</option></select></label>
     </div>
-    <p class="muted" style="margin:10px 0 0">Καυτός = βγήκε τις περισσότερες φορές στις τελευταίες κληρώσεις. Τείνει να γίνει καυτός = βγαίνει πιο συχνά στο πιο πρόσφατο μισό από ό,τι στο παλιότερο (↑ στον πίνακα). Κρύος = έως 2 φορές στις 20 (αναλογικά για 50/100). Στήλη έως 5 αριθμών: 1 καυτός· 6 και πάνω: 2 καυτοί. Αριστερά = αριθμοί που τελειώνουν σε 1–5 (οι 5 αριστερές στήλες του πίνακα ΚΙΝΟ), δεξιά = σε 6–0. Τα δελτία της ημέρας ξεκινούν στις 00:00 και ανανεώνονται κάθε Ν κληρώσεις· η πρόβλεψη κάθε δελτίου φτιάχνεται μόνο με τις κληρώσεις πριν από αυτό. Κέρδη με μία στήλη 0,50€.</p>
+    <p class="muted" style="margin:10px 0 0">Καυτός = βγήκε τις περισσότερες φορές στις τελευταίες κληρώσεις. Τείνει να γίνει καυτός = βγαίνει πιο συχνά στο πιο πρόσφατο μισό από ό,τι στο παλιότερο (↑ στον πίνακα). Καυτός (🔴) = βγήκε τουλάχιστον στο 40% των τελευταίων κληρώσεων (στις 5: 2 φορές και πάνω). Κρύος = έως το 10% (στις 5: καμία φορά· στις 20: έως 2). Στήλη έως 5 αριθμών: 1 καυτός· 6 και πάνω: 2 καυτοί. Αριστερά = αριθμοί που τελειώνουν σε 1–5 (οι 5 αριστερές στήλες του πίνακα ΚΙΝΟ), δεξιά = σε 6–0. Τα δελτία της ημέρας ξεκινούν στις 00:00 και ανανεώνονται κάθε Ν κληρώσεις· η πρόβλεψη κάθε δελτίου φτιάχνεται μόνο με τις κληρώσεις πριν από αυτό. Κέρδη με μία στήλη 0,50€.</p>
   </div>
 
   <div class="card" id="day"><div class="muted">Φόρτωση ημέρας…</div></div>
@@ -113,7 +113,7 @@ footer a{color:inherit}
     </div>
   </div>
 
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v86 · 28/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v87 · 28/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -140,7 +140,7 @@ function good(K,h){ return pay(K,h)>0.5; }
 
 var K=+(lsGet('s45_K')||6); if(!(K>=1&&K<=12)) K=6;
 var NK=+(lsGet('s45_N')||1); if(!(NK>=1&&NK<=20)) NK=1;
-var HW=+(lsGet('s45_hw')||20); if([20,50,100].indexOf(HW)<0) HW=20;
+var HW=+(lsGet('s45_hw5')||5); if([5,10,20,50,100].indexOf(HW)<0) HW=5;
 var NUMS={}, TIMES={}, DAYS={}, ACTIVE=null, LATEST=0, CUR=null;
 var eur=function(v){return v.toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€';};
 function athDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));}
@@ -277,7 +277,7 @@ $('K').value=String(K); $('NK').value=String(NK); $('HW').value=String(HW);
 function refresh(){ if(!CUR) return; go.day=null; go(CUR); }
 $('K').onchange=function(){ K=+this.value; lsSet('s45_K',K); refresh(); };
 $('NK').onchange=function(){ NK=+this.value; lsSet('s45_N',NK); refresh(); };
-$('HW').onchange=function(){ HW=+this.value; lsSet('s45_hw',HW); refresh(); };
+$('HW').onchange=function(){ HW=+this.value; lsSet('s45_hw5',HW); refresh(); };
 
 /* ---------- ζωντανά ---------- */
 var tm=null;
