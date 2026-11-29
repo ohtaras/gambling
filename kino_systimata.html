@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Συστήματα ΚΙΝΟ</title>
+<style>
+:root{
+  --bg:#071a21; --bg2:#0c2a33; --board:#1d4757; --board2:#163a47; --cell:#24586b; --line:#2e6a80;
+  --tq:#27e2cc; --text:#eafffb; --muted:#8fbcc4; --red:#ff4d5e; --yel:#ffd60a; --grn:#2ecc40; --gold:#ffd166;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1000px 500px at 50% -10%,#123b47 0%,var(--bg) 60%);background-color:var(--bg);color:var(--text);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+header img{width:32px;height:32px;border-radius:8px}
+h1{font-size:21px;margin:0}
+.lead{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.card{background:linear-gradient(180deg,var(--board) 0%,var(--board2) 100%);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--tq)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+input,select,button{max-width:100%;font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:8px 10px;color-scheme:dark}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.muted{color:var(--muted);font-size:13.5px}
+.big{font-size:17px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:8px 0}
+.grid i{font-style:normal;aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative;
+  font-size:clamp(11px,3.2vw,16px);background:var(--cell);color:#b9dde3;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.grid i.in{background:#3a3410;color:var(--gold);border-color:var(--gold)}
+.grid i.w{background:var(--yel);color:#2a2100}
+.grid i.in.w{background:var(--yel);color:#2a2100;border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.grid.g8{grid-template-columns:repeat(8,1fr)}
+.grid i.cold::after{content:"❄";position:absolute;top:1px;right:4px;font-size:10px}
+.grid i.up::before{content:"↑";position:absolute;bottom:1px;left:4px;font-size:10px;color:var(--tq)}
+.grid i.hot::after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 1.5px #fff}
+.verdict{font-size:20px;font-weight:900;margin:4px 0}
+.ok{color:var(--grn)}.no{color:var(--red)}
+.nums{font-weight:800;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+td.c,th.c{text-align:center}
+tr.go{cursor:pointer}
+.bar{display:inline-block;height:9px;border-radius:5px;background:var(--tq);vertical-align:middle}
+.bar.hi{background:var(--grn)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.stats div{flex:1 1 120px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font-size:19px}
+.stats small{color:var(--muted);font-size:12px}
+.st{font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--tq);margin-right:4px}
+.dot.busy{background:var(--gold);animation:p .6s infinite}@keyframes p{50%{opacity:.3}}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-block;text-align:center;font-size:11.5px;line-height:1.25;padding:4px 6px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);cursor:pointer;min-width:44px}
+.chip.cur{border-color:var(--gold);color:var(--gold)}
+.chip.good b{color:var(--grn)}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px;line-height:1.7}
+footer a{color:inherit}
+.grid.g8{grid-template-columns:repeat(8,1fr)}
+.grid i.cold::after{content:"❄";position:absolute;top:1px;right:4px;font-size:10px}
+.grid i.pick{box-shadow:inset 0 0 0 3px var(--tq)}
+.grid.tap i{cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+.chk input{width:22px;height:22px}
+tr.me td{background:rgba(255,209,102,.12)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="img/allwyn.png" alt=""><h1>🧮 Συστήματα ΚΙΝΟ</h1></header>
+  <p class="lead">Συστήματα με όρο («πιάσε Χ από τους v → σίγουρο 5άρι») πάνω στους <b>40 αριθμούς</b> (πίνακας 8 × 5). Διαλέγεις <b>σύστημα</b> και <b>φίλτρο</b> για το ποιοι αριθμοί μπαίνουν στη βάση του (καυτοί, τείνουν, κρύοι, καθυστερούν, μικτό, της τελευταίας κλήρωσης, τυχαίοι ή δικοί σου), και βλέπεις πώς πάει κάθε κλήρωση και όλη η μέρα, και ποιο φίλτρο τα πήγε καλύτερα.</p>
+
+  <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση κληρώσεων…</span></div></div>
+
+  <div class="card">
+    <h2>🎛️ Σύστημα και φίλτρο</h2>
+    <div class="row">
+      <label class="f">🧮 Σύστημα<select id="SYS"></select></label>
+      <label class="f">🔎 Φίλτρο αριθμών<select id="FLT"></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="BAL"> Ισορροπία μονών/ζυγών και αριστερών/δεξιών όπως στις τελευταίες κληρώσεις</label>
+    <div class="muted" id="fdesc" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="view"><div class="muted">Φόρτωση…</div></div>
+
+  <div class="card" id="cmp"><div class="muted">Φόρτωση…</div></div>
+
+  <div class="card">
+    <h2>🧭 Πλοήγηση</h2>
+    <div class="row"><button id="nPrev">◀ Προηγ.</button><button id="nNext">Επόμ. ▶</button><button id="nNow">⏱ Επόμενη κλήρωση</button></div>
+    <div class="row" style="margin-top:8px"><button id="dPrev">⏪ Μέρα πίσω</button><button id="dNext">Μέρα μπροστά ⏩</button></div>
+    <div class="row" style="margin-top:8px">
+      <label class="f">Ημέρα<input type="date" id="nDate"></label>
+      <label class="f">Αριθμός κλήρωσης<input type="number" id="nId" inputmode="numeric" placeholder="π.χ. 1355609" style="width:140px"></label>
+      <label class="f">&nbsp;<button id="nGo">Πήγαινε</button></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ Ρυθμίσεις</h2>
+    <div class="row">
+      <label class="f">📊 Καυτοί / κρύοι στις<select id="HW"><option value="5">5 τελευταίες</option><option value="10">10 τελευταίες</option><option value="20">20 τελευταίες</option><option value="50">50 τελευταίες</option><option value="100">100 τελευταίες</option></select></label>
+      <label class="f">🎟️ Παίζεται για<select id="NK"></select></label>
+    </div>
+    <p class="muted" style="margin:10px 0 0">Τα δελτία της ημέρας ξεκινούν στις 00:00 και ανανεώνονται κάθε Ν κληρώσεις· οι αριθμοί της βάσης διαλέγονται μόνο με τις κληρώσεις πριν από το δελτίο. Κάθε στήλη 0,50€.</p>
+  </div>
+
+  <div class="card">
+    <h2>ℹ️ Πώς δουλεύει</h2>
+    <div class="muted">
+      <b>Οι 40</b> = οι 45 αριθμοί του ιστορικού χωρίς το 40, 44, 67, 69, 77 (σε όλες τις κληρώσεις έβγαλαν τουλάχιστον 3, εκτός από 2).<br>
+      <b>Σύστημα με όρο</b> = λίγες στήλες που εγγυώνται κέρδος μόνο αν πιάσεις αρκετούς από τους αριθμούς της βάσης. Τα 14/7 (κατασκευή Fano) και 16/11 πιάνουν τις εγγυήσεις των γνωστών συστημάτων· το 12/24 πεντάδες θέλει 9 από τους 12.<br>
+      <b>Η τύχη</b> = κάθε στήλη επιστρέφει κατά μέσο όρο περίπου 69% του ποσού, όποιο φίλτρο κι αν χρησιμοποιήσεις. Η σύγκριση φίλτρων δείχνει ποιο έτυχε καλύτερα σήμερα, όχι ποιο θα τα πάει καλύτερα αύριο.
+    </div>
+  </div>
+
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v90 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var API='https://api.opap.gr/draws/v3.0/1100';
+
+/* οι 45 αριθμοί σε πίνακα 9 × 5 */
+var S45=[27,28,30,31,33,34,35,36,37,40,41,44,45,46,47,48,49,50,51,53,54,55,56,57,58,59,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79];
+var IN45={}; S45.forEach(function(n){ IN45[n]=1; });
+/* οι 40: οι 45 χωρίς το 40, 44, 67, 69, 77· σε όλο το ιστορικό μόνο 2 κληρώσεις έφεραν λιγότερους από 3 */
+var S40=[27,28,30,31,33,34,35,36,37,41,45,46,47,48,49,50,51,53,54,55,56,57,58,59,61,62,63,64,65,66,68,70,71,72,73,74,75,76,78,79];
+var IN40={}; S40.forEach(function(n){ IN40[n]=1; });
+function isOdd(n){ return n%2===1; } function isLeft(n){ var u=n%10; return u>=1&&u<=5; }
+
+/* κέρδη για στήλη 0,50€ (ίδιος πίνακας με την Εννιάδα 10/90) */
+var PAYS={1:{1:1.25},2:{1:0.5,2:2.5},3:{2:1.25,3:12.5},4:{2:0.5,3:2,4:50},5:{3:1,4:10,5:225},6:{3:0.5,4:3.5,5:25,6:800},7:{3:0.5,4:1.5,5:10,6:50,7:2500},8:{4:1,5:5,6:25,7:500,8:7500},9:{4:0.5,5:2.5,6:12.5,7:100,8:2000,9:20000},10:{0:1,5:1,6:10,7:40,8:250,9:5000,10:50000},11:{0:1,5:0.5,6:5,7:25,8:125,9:750,10:7500,11:250000},12:{0:2,6:2.5,7:12.5,8:75,9:500,10:1250,11:12500,12:500000}};
+function pay(K,h){ return (PAYS[K]||{})[h]||0; }
+function C(n,k){ if(k<0||k>n) return 0; var r=1; for(var i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+function pHit(K,h){ return C(20,h)*C(60,K-h)/C(80,K); }
+function evPay(K){ var s=0; for(var h=0;h<=K;h++) s+=pay(K,h)*pHit(K,h); return s; }
+function good(K,h){ return pay(K,h)>0.5; }
+
+var NK=+(lsGet('sy2_N')||1); if(!(NK>=1&&NK<=20)) NK=1;
+var HW=+(lsGet('sy2_hw')||20); if([5,10,20,50,100].indexOf(HW)<0) HW=20;
+var NUMS={}, TIMES={}, DAYS={}, ACTIVE=null, LATEST=0, CUR=null;
+var eur=function(v){return v.toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€';};
+function athDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));}
+function hm(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms));}
+function fmtDay(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',weekday:'long',day:'numeric',month:'numeric'}).format(new Date(ms));}
+function addDays(d,k){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10);}
+function valid(d){return d&&d.status==='results'&&d.winningNumbers&&d.winningNumbers.list&&d.winningNumbers.list.length===20;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- κληρώσεις από τον ΟΠΑΠ ---------- */
+function addDraws(arr){ arr.forEach(function(d){ if(!d||typeof d.drawId!=='number') return; TIMES[d.drawId]=d.drawTime;
+  if(valid(d)){ NUMS[d.drawId]=d.winningNumbers.list.map(Number); if(d.drawId>LATEST) LATEST=d.drawId; } }); }
+function utcDay(u){
+  if(DAYS[u]) return DAYS[u];
+  var out=[];
+  function pg(p){return fetch(API+'/draw-date/'+u+'/'+u+'/?limit=150&page='+p,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){out=out.concat(j.content||[]);if(p+1<(j.totalPages||1))return pg(p+1);return out;});}
+  return DAYS[u]=pg(0).then(function(arr){ addDraws(arr); return arr; }).catch(function(){delete DAYS[u];return [];});
+}
+/* μια μέρα Ελλάδας: οι δύο μέρες UTC που την καλύπτουν, και η προηγούμενη για τους καυτούς των πρώτων κληρώσεων */
+function athDayLoad(ad){ return Promise.all([utcDay(addDays(ad,-1)),utcDay(ad)]); }
+function dayIds(ad){ return Object.keys(TIMES).map(Number).filter(function(id){ return athDate(TIMES[id])===ad; }).sort(function(a,b){return a-b;}); }
+/* σιγουρεύει ότι υπάρχουν οι κληρώσεις πριν από το id για τους καυτούς */
+function ensurePrev(id){ var need=[]; for(var i=id-Math.max(HW,150);i<id;i++) if(!NUMS[i]){ need.push(i); break; }
+  if(!need.length||!TIMES[id]) return Promise.resolve();
+  return utcDay(new Date(TIMES[id]-86400000).toISOString().slice(0,10)); }
+
+
+/* ---------- συστήματα ---------- */
+var SYSTEMS=[{"name":"24 αριθμοί · 10 εξάδες","v":24,"k":6,"cols":[[1,2,10,11,14,22],[8,13,16,17,19,20],[0,4,7,17,20,22],[0,3,8,19,20,21],[0,2,7,8,10,22],[5,6,12,16,20,23],[1,3,14,18,19,21],[4,9,11,13,15,17],[0,11,16,20,21,23],[6,8,12,13,17,20]],"g":{"5":17,"6":21},"rare":"21 από τους 24: πρακτικά ποτέ · 17 από τους 24 βγαίνουν 1 φορά στις 360.611.442 κληρώσεις"},{"name":"24 αριθμοί · 12 εξάδες","v":24,"k":6,"cols":[[1,3,8,11,12,19],[2,9,16,17,19,20],[8,10,15,18,20,22],[1,2,4,5,15,20],[5,11,16,17,18,22],[3,6,7,13,14,19],[5,6,12,13,15,21],[2,4,8,12,16,17],[2,9,10,16,21,23],[0,3,12,17,20,23],[6,9,14,15,19,23],[0,7,9,13,14,21]],"g":{"5":17,"6":21},"rare":"21 από τους 24: πρακτικά ποτέ · 17 από τους 24 βγαίνουν 1 φορά στις 360.611.442 κληρώσεις"},{"name":"24 αριθμοί · 16 εξάδες","v":24,"k":6,"cols":[[0,10,16,19,20,21],[0,2,5,13,18,20],[7,12,13,16,18,19],[0,1,6,7,8,20],[2,9,10,18,21,23],[0,11,15,16,17,20],[0,5,12,17,21,22],[0,1,3,7,8,20],[2,4,7,11,14,19],[0,1,6,8,17,21],[0,2,7,11,17,20],[2,3,10,17,22,23],[5,6,11,12,20,23],[1,3,8,14,15,16],[4,6,13,15,18,20],[5,6,8,16,18,20]],"g":{"5":17,"6":21},"rare":"21 από τους 24: πρακτικά ποτέ · 17 από τους 24 βγαίνουν 1 φορά στις 360.611.442 κληρώσεις"},{"name":"24 αριθμοί · 20 εξάδες","v":24,"k":6,"cols":[[1,2,4,13,20,22],[3,4,8,10,14,19],[1,3,7,17,19,20],[1,6,15,17,21,22],[2,8,13,18,19,23],[0,3,9,12,21,23],[2,4,14,16,19,21],[5,7,16,18,20,22],[3,5,11,17,19,22],[4,6,13,15,19,23],[5,7,9,11,15,22],[1,5,6,8,9,12],[0,2,15,17,18,20],[1,11,14,15,16,20],[1,3,6,7,17,21],[0,9,10,18,20,23],[2,3,15,16,21,22],[3,9,10,11,16,23],[1,7,8,12,19,23],[0,8,10,13,14,17]],"g":{"5":16,"6":20},"rare":"20 από τους 24: πρακτικά ποτέ · 16 από τους 24 βγαίνουν 1 φορά στις 12.629.069 κληρώσεις"},{"name":"14 αριθμοί · 7 εξάδες","v":14,"k":6,"cols":[[0,1,2,3,4,5],[0,1,6,7,8,9],[0,1,10,11,12,13],[2,3,6,7,10,11],[2,3,8,9,12,13],[4,5,6,7,12,13],[4,5,8,9,10,11]],"g":{"5":9,"6":12},"rare":"12 από τους 14 βγαίνουν 1 φορά στις 6.624.673 κληρώσεις · 9 από τους 14 βγαίνουν 1 φορά στις 1.488 κληρώσεις"},{"name":"16 αριθμοί · 11 εξάδες","v":16,"k":6,"cols":[[0,1,8,9,14,15],[8,9,10,11,12,13],[0,1,2,3,6,7],[2,3,4,5,8,9],[2,3,12,13,14,15],[4,5,6,7,10,11],[2,3,10,11,14,15],[0,1,10,11,14,15],[4,5,6,7,14,15],[6,7,8,9,12,13],[0,1,4,5,12,13]],"g":{"5":10,"6":13},"rare":"13 από τους 16 βγαίνουν 1 φορά στις 9.902.829 κληρώσεις · 10 από τους 16 βγαίνουν 1 φορά στις 2.635 κληρώσεις"},{"name":"12 αριθμοί · 24 πεντάδες (το σάιτ γράφει 8 για 5/5· εδώ 9)","v":12,"k":5,"cols":[[0,5,7,10,11],[0,1,2,3,4],[1,2,3,7,10],[2,4,6,7,8],[1,2,5,8,10],[1,5,7,10,11],[4,7,8,9,11],[0,3,4,6,11],[1,3,8,9,11],[1,3,6,7,11],[0,1,2,5,11],[2,3,4,5,9],[3,6,7,8,9],[0,2,5,7,9],[1,4,6,9,10],[0,3,4,7,10],[0,4,5,6,8],[0,3,6,8,10],[0,2,9,10,11],[4,5,6,7,10],[3,5,8,10,11],[0,1,3,5,9],[2,6,8,9,11],[0,1,6,7,8]],"g":{"4":7,"5":9},"rare":"9 από τους 12 βγαίνουν 1 φορά στις 9.901 κληρώσεις · 7 από τους 12 βγαίνουν 1 φορά στις 123 κληρώσεις"},{"name":"8 αριθμοί · 14 τετράδες","v":8,"k":4,"cols":[[1,3,4,7],[0,3,4,5],[3,5,6,7],[1,4,5,6],[2,4,5,7],[0,2,3,7],[0,2,5,6],[1,2,6,7],[2,3,4,6],[0,1,5,7],[0,4,6,7],[1,2,3,5],[0,1,2,4],[0,1,3,6]],"g":{"3":3,"4":5},"rare":"5 από τους 8 βγαίνουν 1 φορά στις 48 κληρώσεις · 3 από τους 8 βγαίνουν 1 φορά στις 3 κληρώσεις"},{"name":"9 αριθμοί · 12 τετράδες","v":9,"k":4,"cols":[[0,2,6,7],[0,3,4,7],[1,2,4,7],[0,1,3,5],[0,4,6,8],[0,2,3,8],[1,4,5,6],[1,5,6,7],[4,5,7,8],[1,2,5,8],[2,3,4,6],[3,6,7,8]],"g":{"3":5,"4":6},"rare":"6 από τους 9 βγαίνουν 1 φορά στις 158 κληρώσεις · 5 από τους 9 βγαίνουν 1 φορά στις 26 κληρώσεις"}];
+var SYS=+(lsGet('sy2_sys')||4); if(!(SYS>=0&&SYS<SYSTEMS.length)) SYS=4;
+var FILTERS=[
+ {id:'hot', n:'🔥 Καυτοί', d:'Οι πιο συχνοί στις τελευταίες κληρώσεις.'},
+ {id:'up', n:'↑ Τείνουν', d:'Όσοι βγαίνουν πιο συχνά στο πιο πρόσφατο μισό από ό,τι στο παλιότερο.'},
+ {id:'cold', n:'❄ Κρύοι', d:'Οι πιο σπάνιοι στις τελευταίες κληρώσεις.'},
+ {id:'late', n:'⏳ Καθυστερούν', d:'Όσοι έχουν τις περισσότερες κληρώσεις να βγουν.'},
+ {id:'mix', n:'⚖️ Μικτό', d:'Μισοί καυτοί και μισοί κρύοι.'},
+ {id:'last', n:'🔁 Τελευταία κλήρωση', d:'Όσοι από τους 40 βγήκαν στην αμέσως προηγούμενη κλήρωση, και συμπλήρωμα από τους καυτούς.'},
+ {id:'rnd', n:'🎲 Τυχαίοι', d:'Τυχαίοι αριθμοί (ίδιοι για κάθε δελτίο), για σύγκριση με την τύχη.'},
+ {id:'me', n:'✋ Δικοί μου', d:'Πάτα αριθμούς στον πίνακα για να φτιάξεις τη δική σου βάση· αν είναι λιγότεροι από όσους θέλει το σύστημα, συμπληρώνονται από τους καυτούς.'}];
+var FLT=lsGet('sy2_f')||'hot'; if(!FILTERS.some(function(f){ return f.id===FLT; })) FLT='hot';
+var BAL=lsGet('sy2_bal')==='1';
+var MINE=[]; try{ MINE=JSON.parse(lsGet('sy2_me')||'[]').filter(function(n){ return IN40[n]; }); }catch(e){ MINE=[]; }
+
+function statsAt(id){ var cnt={}, rec={}, gap={}, have=0, half=Math.floor(HW/2);
+  S40.forEach(function(n){ cnt[n]=0; rec[n]=0; gap[n]=null; });
+  for(var i=id-HW;i<id;i++){ var d=NUMS[i]; if(!d) continue; have++; d.forEach(function(n){ if(IN40[n]){ cnt[n]++; if(i>=id-half) rec[n]++; } }); }
+  for(var j=id-1;j>=id-300;j--){ var e=NUMS[j]; if(!e) continue; e.forEach(function(n){ if(IN40[n]&&gap[n]===null) gap[n]=id-1-j; }); }
+  S40.forEach(function(n){ if(gap[n]===null) gap[n]=300; });
+  return {cnt:cnt,rec:rec,gap:gap,have:have}; }
+function rng(seed){ var s=(seed%2147483646)+1; return function(){ s=s*16807%2147483647; return (s-1)/2147483646; }; }
+/* σειρά προτίμησης όλων των 40 για κάθε φίλτρο */
+function ranking(f,s,st){ var c=st.cnt, r=st.rec, g=st.gap, tr=function(n){ return 2*r[n]-c[n]; };
+  var hot=S40.slice().sort(function(a,b){ return c[b]-c[a]||tr(b)-tr(a)||g[a]-g[b]||a-b; });
+  if(f==='hot') return hot;
+  if(f==='up') return S40.slice().sort(function(a,b){ return tr(b)-tr(a)||c[b]-c[a]||a-b; });
+  if(f==='cold') return S40.slice().sort(function(a,b){ return c[a]-c[b]||g[b]-g[a]||a-b; });
+  if(f==='late') return S40.slice().sort(function(a,b){ return g[b]-g[a]||c[a]-c[b]||a-b; });
+  if(f==='mix'){ var cold=hot.slice().reverse(), out=[], seen={}; for(var i=0;out.length<40;i++){ [hot[i],cold[i]].forEach(function(n){ if(n&&!seen[n]){ seen[n]=1; out.push(n); } }); } return out; }
+  if(f==='last'){ var d=NUMS[s-1]||[], a=hot.filter(function(n){ return d.indexOf(n)>=0; }); return a.concat(hot.filter(function(n){ return a.indexOf(n)<0; })); }
+  if(f==='rnd'){ var R=rng(s*7+13), arr=S40.slice(); for(var k=arr.length-1;k>0;k--){ var j=Math.floor(R()*(k+1)); var t=arr[k]; arr[k]=arr[j]; arr[j]=t; } return arr; }
+  if(f==='me'){ return MINE.concat(hot.filter(function(n){ return MINE.indexOf(n)<0; })); }
+  return hot; }
+function pickBase(f,s,st,v){ var rk=ranking(f,s,st);
+  if(!BAL||f==='me') return rk.slice(0,v);
+  var c=st.cnt, tot=0, odd=0, left=0; S40.forEach(function(n){ tot+=c[n]; if(isOdd(n)) odd+=c[n]; if(isLeft(n)) left+=c[n]; });
+  var tO=Math.round(v*(tot?odd/tot:.5)), tL=Math.round(v*(tot?left/tot:.5)), pick=[], pool=rk.slice();
+  while(pick.length<v&&pool.length){ var o=pick.filter(isOdd).length, l=pick.filter(isLeft).length, best=0, bs=-1e9;
+    for(var j=0;j<pool.length;j++){ var n=pool[j], sc=-j*0.01; sc+=isOdd(n)?(tO-o>0?1:-1):((v-tO)-(pick.length-o)>0?1:-1); sc+=isLeft(n)?(tL-l>0?1:-1):((v-tL)-(pick.length-l)>0?1:-1); if(sc>bs){ bs=sc; best=j; } }
+    pick.push(pool.splice(best,1)[0]); }
+  return pick; }
+function build(f,s){ var st=statsAt(s); if(st.have<Math.min(HW,5)) return null; var S=SYSTEMS[SYS], base=pickBase(f,s,st,S.v);
+  return {S:S, st:st, base:base, cols:S.cols.map(function(c){ return c.map(function(i){ return base[i]; }).sort(function(a,b){return a-b;}); })}; }
+function colHits(c,d){ return c.filter(function(n){ return d.indexOf(n)>=0; }).length; }
+function winOf(b,d){ var w=0; b.cols.forEach(function(c){ w+=pay(b.S.k,colHits(c,d)); }); return w; }
+function condText(S){ return Object.keys(S.g).sort(function(a,b){return b-a;}).map(function(t){ return 'πιάσε <b>'+S.g[t]+'</b> από τους '+S.v+' → σίγουρο <b>'+t+'/'+S.k+'</b>'; }).join(' · '); }
+function metOf(S,hb){ return Object.keys(S.g).filter(function(t){ return hb>=S.g[t]; }).sort(function(a,b){return b-a;})[0]; }
+function ticketStart(id){ var ad=athDate(TIMES[id]), ids=dayIds(ad), first=ids[0]; return first+Math.floor((id-first)/NK)*NK; }
+
+/* ---------- εμφάνιση ---------- */
+function board40(b,dr){ var h='<div class="grid g8'+(FLT==='me'?' tap':'')+'" id="b40">', hs={}, cs={}, us={};
+  if(b){ var c=b.st.cnt, r=b.st.rec; S40.forEach(function(n){ if(c[n]>=Math.ceil(HW*0.4)) hs[n]=1; else if(c[n]<=Math.floor(HW*0.1)) cs[n]=1; else if(2*r[n]-c[n]>0) us[n]=1; }); }
+  S40.forEach(function(n){ var cl=[]; if(b&&b.base.indexOf(n)>=0) cl.push('in'); if(dr&&dr.indexOf(n)>=0) cl.push('w'); if(FLT==='me'&&MINE.indexOf(n)>=0) cl.push('pick');
+    if(hs[n]) cl.push('hot'); else if(cs[n]) cl.push('cold'); else if(us[n]) cl.push('up');
+    h+='<i class="'+cl.join(' ')+'" data-n="'+n+'">'+n+'</i>'; });
+  return h+'</div>'; }
+function show(id){
+  CUR=id; $('nId').value=id;
+  var s=ticketStart(id), b=build(FLT,s), dr=NUMS[id]||null, t=TIMES[id];
+  var h='<div class="big">Κλήρωση #'+id+'</div><div class="muted">'+(t?fmtDay(t)+' · '+hm(t):'')+(dr?' · βγήκαν <b>'+dr.filter(function(n){ return IN40[n]; }).length+'</b> από τους 40':' · <b style="color:var(--gold)">δεν έχει γίνει ακόμα</b>')+'</div>';
+  h+=board40(b,dr);
+  h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>βάση συστήματος</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span>'+(FLT==='me'?'<span><i style="box-shadow:inset 0 0 0 2px var(--tq)"></i>δικός σου</span>':'')+'</div>';
+  if(FLT==='me') h+='<div class="row" style="margin-top:6px"><span class="muted">Διάλεξες '+MINE.length+' αριθμούς.</span><button id="meClr">Καθάρισμα</button></div>';
+  if(!b){ $('view').innerHTML=h+'<div class="muted">Δεν υπάρχουν αρκετές προηγούμενες κληρώσεις.</div>'; bindBoard(); return; }
+  var S=b.S, k=S.k, hb=dr?b.base.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
+  h+='<div style="margin-top:10px"><b>'+esc(S.name)+'</b> · '+esc(FILTERS.filter(function(f){ return f.id===FLT; })[0].n)+'</div>';
+  h+='<div class="muted">Βάση ('+S.v+'): <span class="nums">'+b.base.slice().sort(function(a,b){return a-b;}).join(' ')+'</span></div><div class="muted">Όρος: '+condText(S)+'</div>';
+  if(dr){ var m=metOf(S,hb); h+='<div style="margin-top:6px">Βγήκαν <b>'+hb+'</b> από τους '+S.v+(m?' · <b class="ok">πιάστηκε ο όρος για '+m+'/'+k+'</b>':' · ο όρος δεν πιάστηκε')+'</div>'; }
+  h+='<table><tr><th>#</th><th>Στήλη</th><th class="c">'+(dr?'Επιτυχίες':'')+'</th></tr>';
+  var w=0; b.cols.forEach(function(c,i){ var x=dr?colHits(c,dr):null, pw=dr?pay(k,x):0; w+=pw;
+    h+='<tr><td>'+(i+1)+'</td><td class="nums">'+c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</td><td class="c">'+(dr?'<b class="'+(good(k,x)?'ok':'')+'">'+x+'/'+k+'</b>'+(pw?' <small>'+eur(pw)+'</small>':''):'')+'</td></tr>'; });
+  h+='</table>'; var st=b.cols.length*0.5;
+  h+=dr?'<div class="verdict '+(w>st?'ok':'')+'">Κέρδη '+eur(w)+' από '+eur(st)+'</div>':'<div class="verdict" style="color:var(--gold)">Παίζεται τώρα · '+eur(st)+'</div>';
+  if(NK>1){ var rows=[],won=0; for(var i=s;i<s+NK;i++){ var d=NUMS[i]; if(!d) continue; var ww=winOf(b,d); won+=ww; rows.push('<span class="chip'+(i===id?' cur':'')+(ww>st?' good':'')+'" data-id="'+i+'">'+(TIMES[i]?hm(TIMES[i]):'#'+i)+'<br><b>'+eur(ww)+'</b></span>'); }
+    h+='<div class="muted">🎟️ Δελτίο '+NK+' κληρώσεων από την #'+s+(TIMES[s]?' ('+hm(TIMES[s])+')':'')+' · αυτή είναι η <b>'+(id-s+1)+'η από '+NK+'</b> · παίχτηκαν '+rows.length+' ('+eur(rows.length*st)+') · κέρδη '+eur(won)+'</div><div class="chips">'+rows.join('')+'</div>'; }
+  h+='<div class="muted" style="margin-top:6px">Πόσο σπάνιος είναι ο όρος: '+esc(S.rare)+'.</div>';
+  $('view').innerHTML=h; bindBoard(); }
+function bindBoard(){ var bb=$('b40'); if(bb&&FLT==='me') bb.onclick=function(e){ var t=e.target.closest('i[data-n]'); if(!t) return; var n=+t.dataset.n, i=MINE.indexOf(n); if(i>=0) MINE.splice(i,1); else MINE.push(n); lsSet('sy2_me',JSON.stringify(MINE)); go.day=null; if(CUR) go(CUR); };
+  var c=$('meClr'); if(c) c.onclick=function(){ MINE=[]; lsSet('sy2_me','[]'); go.day=null; if(CUR) go(CUR); }; }
+/* ---------- σύγκριση φίλτρων για την ημέρα ---------- */
+function renderDay(ad){
+  var all=dayIds(ad), ids=all.filter(function(i){ return NUMS[i]; });
+  if(!ids.length){ $('cmp').innerHTML='<h2>📊 Σύγκριση φίλτρων</h2><div class="muted">Καμία κλήρωση αυτή τη μέρα.</div>'; return; }
+  var S=SYSTEMS[SYS], st=S.cols.length*0.5, first=all[0], rows=[];
+  FILTERS.forEach(function(f){ if(f.id==='me'&&!MINE.length) return; var cache={}, w=0, n=0, met=0;
+    ids.forEach(function(i){ var s=first+Math.floor((i-first)/NK)*NK; if(!(s in cache)) cache[s]=build(f.id,s); var b=cache[s]; if(!b) return;
+      n++; w+=winOf(b,NUMS[i]); if(metOf(S,b.base.filter(function(x){ return NUMS[i].indexOf(x)>=0; }).length)) met++; });
+    rows.push({f:f,w:w,n:n,net:w-n*st,met:met}); });
+  rows.sort(function(a,b){ return b.net-a.net; });
+  var ev=evPay(S.k)*S.cols.length, n0=rows.length?rows[0].n:0;
+  var h='<h2>📊 Σύγκριση φίλτρων · '+esc(fmtDay(TIMES[ids[0]]))+'</h2><div class="muted">'+esc(S.name)+' · '+eur(st)+' ανά κλήρωση · '+n0+' κληρώσεις · η τύχη δίνει κατά μέσο όρο '+eur(ev*n0)+' κέρδη ('+eur(ev*n0-st*n0)+' καθαρό)</div>';
+  h+='<table><tr><th>Φίλτρο</th><th class="c">Κέρδη</th><th class="c">Καθαρό</th><th class="c">Όρος</th></tr>';
+  rows.forEach(function(r){ h+='<tr class="'+(r.f.id===FLT?'me':'')+'"><td>'+r.f.n+'</td><td class="c">'+eur(r.w)+'</td><td class="c '+(r.net>=0?'ok':'no')+'"><b>'+(r.net>=0?'+':'')+eur(r.net)+'</b></td><td class="c">'+r.met+'</td></tr>'; });
+  $('cmp').innerHTML=h+'</table><div class="muted">«Όρος» = πόσες φορές σήμερα πιάστηκε ο όρος του συστήματος με αυτό το φίλτρο. Με κίτρινο το φίλτρο που έχεις επιλέξει.</div>'; }
+
+/* ---------- επιλογές ---------- */
+$('SYS').innerHTML=SYSTEMS.map(function(S,i){ return '<option value="'+i+'">'+esc(S.name)+' · '+S.cols.length+' στήλες · '+eur(S.cols.length*0.5)+'</option>'; }).join('');
+$('FLT').innerHTML=FILTERS.map(function(f){ return '<option value="'+f.id+'">'+f.n+'</option>'; }).join('');
+$('SYS').value=String(SYS); $('FLT').value=FLT; $('BAL').checked=BAL;
+function fdesc(){ var f=FILTERS.filter(function(x){ return x.id===FLT; })[0]; $('fdesc').textContent=f.d; }
+fdesc();
+$('SYS').onchange=function(){ SYS=+this.value; lsSet('sy2_sys',SYS); go.day=null; if(CUR) go(CUR); };
+$('FLT').onchange=function(){ FLT=this.value; lsSet('sy2_f',FLT); fdesc(); go.day=null; if(CUR) go(CUR); };
+$('BAL').onchange=function(){ BAL=this.checked; lsSet('sy2_bal',BAL?'1':'0'); go.day=null; if(CUR) go(CUR); };
+/* ---------- πλοήγηση ---------- */
+function go(id){
+  var ensure=TIMES[id]?athDayLoad(athDate(TIMES[id])):fetch(API+'/'+id,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ if(d&&d.drawTime){ TIMES[id]=d.drawTime; return athDayLoad(athDate(d.drawTime)); } }).catch(function(){});
+  return ensure.then(function(){ if(!TIMES[id]) return; return ensurePrev(ticketStart(id)); }).then(function(){ if(!TIMES[id]) return;
+    show(id); var ad=athDate(TIMES[id]); if(ad!==go.day){ go.day=ad; renderDay(ad); } $('nDate').value=ad; });
+}
+function stepTo(dir){ var id=CUR+dir, max=ACTIVE?ACTIVE.drawId:LATEST; if(id>max) return Promise.resolve();
+  if(!TIMES[id]&&TIMES[CUR]) return athDayLoad(athDate(TIMES[CUR]+dir*300000)).then(function(){ return go(id); });
+  return go(id); }
+function dayStep(dir){
+  var base=TIMES[CUR]||Date.now(), ad=addDays(athDate(base),dir), today=athDate(Date.now()); if(ad>today) return;
+  athDayLoad(ad).then(function(){ var want=(base+7200000)%86400000, ids=dayIds(ad).filter(function(i){ return NUMS[i]||(ACTIVE&&i===ACTIVE.drawId); });
+    if(!ids.length) return; var best=ids[0]; ids.forEach(function(i){ if(Math.abs((TIMES[i]+7200000)%86400000-want)<Math.abs((TIMES[best]+7200000)%86400000-want)) best=i; }); go(best); });
+}
+$('nPrev').onclick=function(){ stepTo(-1); }; $('nNext').onclick=function(){ stepTo(1); };
+$('nNow').onclick=function(){ go(ACTIVE?ACTIVE.drawId:LATEST); };
+$('dPrev').onclick=function(){ dayStep(-1); }; $('dNext').onclick=function(){ dayStep(1); };
+$('nGo').onclick=function(){ var v=+$('nId').value; if(v) go(v); };
+$('nDate').onchange=function(){ var ad=this.value; if(!ad) return; athDayLoad(ad).then(function(){ var ids=dayIds(ad).filter(function(i){ return NUMS[i]; }); if(ids.length) go(ids[ids.length-1]); }); };
+$('view').addEventListener('click',function(e){ var c=e.target.closest('.chip'); if(c) go(+c.dataset.id); });
+
+document.addEventListener('keydown',function(e){ if(/INPUT|SELECT/.test(e.target.tagName)) return; if(e.key==='ArrowLeft') stepTo(-1); if(e.key==='ArrowRight') stepTo(1); });
+
+/* ---------- ρυθμίσεις ---------- */
+for(var j=1;j<=20;j++) $('NK').insertAdjacentHTML('beforeend','<option value="'+j+'">'+(j===1?'1 κλήρωση':j+' κληρώσεις')+'</option>');
+$('NK').value=String(NK); $('HW').value=String(HW);
+function refresh(){ if(!CUR) return; go.day=null; go(CUR); }
+$('NK').onchange=function(){ NK=+this.value; lsSet('sy2_N',NK); refresh(); };
+$('HW').onchange=function(){ HW=+this.value; lsSet('sy2_hw',HW); refresh(); };
+
+/* ---------- ζωντανά ---------- */
+var tm=null;
+function status(){ $('st').textContent='Τελευταία κλήρωση #'+LATEST+(TIMES[LATEST]?' στις '+hm(TIMES[LATEST]):'')+(ACTIVE?' · επόμενη #'+ACTIVE.drawId+' στις '+hm(ACTIVE.drawTime):'')+' · ενημερώνεται μόνη της'; }
+function schedule(){ clearTimeout(tm);
+  var t=ACTIVE?ACTIVE.drawTime:Date.now()+300000, wait=Math.max(8000,t-Date.now()+15000);
+  tm=setTimeout(function poll(){ var before=LATEST; $('dot').classList.add('busy');
+    fetch(API+'/last/2',{cache:'no-store'}).then(function(r){return r.json();}).then(function(a){ $('dot').classList.remove('busy');
+      ACTIVE=a.filter(function(d){return d.status!=='results';})[0]||ACTIVE; addDraws(a);
+      if(LATEST>before){ status(); var follow=CUR===before+1||CUR===before;
+        if(follow) go(ACTIVE?ACTIVE.drawId:LATEST); else if(CUR&&TIMES[CUR]&&athDate(TIMES[CUR])===athDate(Date.now())) renderDay(athDate(TIMES[CUR]));
+        schedule(); }
+      else tm=setTimeout(poll,10000); }).catch(function(){ $('dot').classList.remove('busy'); tm=setTimeout(poll,15000); }); }, wait);
+}
+$('nDate').max=athDate(Date.now());
+fetch(API+'/last/2',{cache:'no-store'}).then(function(r){return r.json();}).then(function(a){
+  ACTIVE=a.filter(function(d){return d.status!=='results';})[0]||null; addDraws(a);
+  return athDayLoad(athDate(Date.now()));
+}).then(function(){ status(); return go(ACTIVE?ACTIVE.drawId:LATEST); }).then(schedule)
+  .catch(function(e){ $('st').textContent='Σφάλμα φόρτωσης: '+e.message; });
+})();
+</script>
+</body>
+</html>
