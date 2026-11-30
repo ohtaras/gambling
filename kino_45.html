@@ -140,7 +140,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v105 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v106 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -198,13 +198,13 @@ function utcDay(u){
 function athDayLoad(ad){ return Promise.all([utcDay(addDays(ad,-1)),utcDay(ad)]); }
 function dayIds(ad){ return Object.keys(TIMES).map(Number).filter(function(id){ return athDate(TIMES[id])===ad; }).sort(function(a,b){return a-b;}); }
 /* σιγουρεύει ότι υπάρχουν οι κληρώσεις πριν από το id για τους καυτούς */
-/* κανόνας: καμία στήλη της πρόβλεψης να μην έχει βγει ολόκληρη τις 2 προηγούμενες μέρες (576 κληρώσεις) */
-var BACK=576, SETS={};
+/* κανόνας: καμία στήλη της πρόβλεψης να μην έχει βγει ολόκληρη τις 4 προηγούμενες μέρες (1.152 κληρώσεις) */
+var BACK=1152, SETS={};
 function setOf(i){ var d=NUMS[i]; if(!d) return null; var z=SETS[i]; if(!z){ z=new Uint8Array(81); d.forEach(function(n){ z[n]=1; }); SETS[i]=z; } return z; }
 function seenAt(col,s){ for(var i=s-1;i>=s-BACK;i--){ var z=setOf(i); if(!z) continue; var ok=true; for(var j=0;j<col.length;j++) if(!z[col[j]]){ ok=false; break; } if(ok) return i; } return 0; }
 function ensurePrev(id){ if(!TIMES[id]) return Promise.resolve(); var miss=false; for(var i=id-BACK;i<id;i++) if(!NUMS[i]){ miss=true; break; }
   if(!miss) return Promise.resolve();
-  return Promise.all([1,2].map(function(k){ return utcDay(new Date(TIMES[id]-k*86400000).toISOString().slice(0,10)); })); }
+  return Promise.all([1,2,3,4].map(function(k){ return utcDay(new Date(TIMES[id]-k*86400000).toISOString().slice(0,10)); })); }
 
 /* ---------- καυτοί και ανερχόμενοι, μόνο μέσα στους 45 ---------- */
 function statsAt(id){ var cnt={}, rec={}, have=0, half=Math.floor(HW/2);
