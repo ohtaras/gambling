@@ -137,7 +137,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v100 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v101 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -233,21 +233,40 @@ function predictHot(s){ var st=statsAt(s); if(st.have<Math.min(HW,15)) return nu
   var uni={}; cols.forEach(function(x){ x.c.forEach(function(n){ uni[n]=1; }); });
   return {cols:cols, c:Object.keys(uni).map(Number).sort(function(a,b){return a-b;}), hot:cols[0].hot, st:st, hotAll:hotAll, upAll:upAll, coldAll:coldAll, fOdd:fOdd, fLeft:fLeft}; }
 /* ---------- 🔗 Αλυσίδα: η πρώτη στήλη = οι K πρώτοι (σε αύξουσα σειρά) αριθμοί των 40 της κλήρωσης πριν·
-   μετά βγάζει από τη στήλη όσους βγήκαν στην αμέσως προηγούμενη κλήρωση, κρατάει όσους δεν βγήκαν και συμπληρώνει με τους πιο καυτούς (σε ισοβαθμία ο μικρότερος) ---------- */
+   σε δυάδες· μετά βγάζει από τη στήλη τις δυάδες που βγήκαν ολόκληρες στην αμέσως προηγούμενη κλήρωση, κρατάει όσους δεν βγήκαν και συμπληρώνει με τους πιο καυτούς (σε ισοβαθμία ο μικρότερος) ---------- */
 var MODE=lsGet('s45_mode')==='chain'?'chain':'hot', CH={};
 function predict(s){ return MODE==='chain'?predictChain(s):predictHot(s); }
+function hotPairs(s,st){ var pc={}, c=st.cnt;
+  for(var i=s-HW;i<s;i++){ var d=NUMS[i]; if(!d) continue; var x=d.filter(function(n){ return IN40[n]; }).sort(function(a,b){return a-b;});
+    for(var u=0;u<x.length;u++) for(var v=u+1;v<x.length;v++){ var k=x[u]*100+x[v]; pc[k]=(pc[k]||0)+1; } }
+  var all=[]; for(var u2=0;u2<S40.length;u2++) for(var v2=u2+1;v2<S40.length;v2++){ var a=S40[u2], b=S40[v2]; all.push([a,b,pc[a*100+b]||0,c[a]+c[b]]); }
+  all.sort(function(p,q){ return q[2]-p[2]||q[3]-p[3]||p[0]-q[0]||p[1]-q[1]; });
+  return all.map(function(x){ return [x[0],x[1]]; }); }
+function pk(p){ return p[0]+'-'+p[1]; }
 function predictChain(s){ var key=s+'|'+K+'|'+NK+'|'+HW; if(CH[key]) return CH[key];
   var base=predictHot(s), prevD=NUMS[s-1]; if(!base||!prevD||!TIMES[s]) return null;
-  var c=base.st.cnt, first=dayIds(athDate(TIMES[s]))[0], pp=(s-NK>=first)?predictChain(s-NK):null, keep=null, pick, seed=false;
-  var gone=[]; if(pp){ keep=pp.cols[0].c.filter(function(n){ return prevD.indexOf(n)<0; }); gone=pp.cols[0].c.filter(function(n){ return prevD.indexOf(n)>=0; }); pick=keep.slice(); }
-  else { seed=true; pick=prevD.filter(function(n){ return IN40[n]; }).sort(function(a,b){return a-b;}).slice(0,K); }
-  var ord=S40.slice().sort(function(a,b){ return c[b]-c[a]||a-b; }), filled=[];
-  for(var i=0;i<ord.length&&pick.length<K;i++) if(pick.indexOf(ord[i])<0&&gone.indexOf(ord[i])<0){ pick.push(ord[i]); filled.push(ord[i]); }
-  var sw=null; if(K>=4){ var was=seenAt(pick,s); if(was){ sw={was:was,none:true}; var order=filled.slice().reverse().concat(pick.filter(function(n){ return filled.indexOf(n)<0; }).sort(function(a,b){return b-a;}));
-    outer: for(var a=0;a<order.length;a++) for(var j=0;j<ord.length;j++){ var x=ord[j]; if(pick.indexOf(x)>=0||gone.indexOf(x)>=0) continue; var tr=pick.slice(); tr[tr.indexOf(order[a])]=x; if(!seenAt(tr,s)){ sw={was:was,out:order[a],inn:x}; pick=tr; var fi=filled.indexOf(order[a]); if(fi>=0) filled[fi]=x; else filled.push(x); if(keep){ var ki=keep.indexOf(order[a]); if(ki>=0) keep.splice(ki,1); } break outer; } } } }
+  var c=base.st.cnt, first=dayIds(athDate(TIMES[s]))[0], pp=(s-NK>=first)?predictChain(s-NK):null, NP=Math.floor(K/2);
+  var keep=[], gone=[], seed=false, pairs=[];
+  if(pp){ pp.cols[0].pairs.forEach(function(q){ if(prevD.indexOf(q[0])>=0&&prevD.indexOf(q[1])>=0) gone.push(q); else keep.push(q); }); pairs=keep.slice(); }
+  else { seed=true; var x=prevD.filter(function(n){ return IN40[n]; }).sort(function(a,b){return a-b;}); for(var i=0;i+1<x.length&&pairs.length<NP;i+=2) pairs.push([x[i],x[i+1]]); }
+  var hp=hotPairs(s,base.st), goneK={}; gone.forEach(function(q){ goneK[pk(q)]=1; });
+  function used(){ var u={}; pairs.forEach(function(q){ u[q[0]]=1; u[q[1]]=1; }); return u; }
+  var filled=[], u=used();
+  for(var j=0;j<hp.length&&pairs.length<NP;j++){ var q=hp[j]; if(u[q[0]]||u[q[1]]||goneK[pk(q)]) continue; pairs.push(q); filled.push(q); u[q[0]]=1; u[q[1]]=1; }
+  var single=null; if(K%2){ var ord=S40.slice().sort(function(a,b){ return c[b]-c[a]||a-b; }); for(var t=0;t<ord.length;t++) if(!u[ord[t]]){ single=ord[t]; break; } }
+  function nums(){ var r=[]; pairs.forEach(function(q){ r.push(q[0],q[1]); }); if(single) r.push(single); return r; }
+  var sw=null, pick=nums();
+  if(K>=4){ var was=seenAt(pick,s); if(was){ sw={was:was,none:true};
+    var cand=filled.length?filled.slice().reverse():pairs.slice().reverse();
+    outer: for(var a=0;a<cand.length;a++){ var out=cand[a], rest=pairs.filter(function(q){ return q!==out; }), ur={}; rest.forEach(function(q){ ur[q[0]]=1; ur[q[1]]=1; }); if(single) ur[single]=1;
+      for(var j2=0;j2<hp.length;j2++){ var q2=hp[j2]; if(ur[q2[0]]||ur[q2[1]]||goneK[pk(q2)]||pk(q2)===pk(out)) continue;
+        var tr=rest.concat([q2]), tn=[]; tr.forEach(function(q){ tn.push(q[0],q[1]); }); if(single) tn.push(single);
+        if(!seenAt(tn,s)){ sw={was:was,out:pk(out),inn:pk(q2)}; pairs=tr; var fi=filled.indexOf(out); if(fi>=0) filled.splice(fi,1); filled.push(q2); var ki=keep.indexOf(out); if(ki>=0) keep.splice(ki,1); break outer; } } } }
+    pick=nums(); }
+  pairs.sort(function(p,q){ return p[0]-q[0]; });
   var cc=pick.slice().sort(function(a,b){return a-b;});
-  var col={c:cc, sw:sw, hot:filled.slice(), up:[], keep:keep, gone:gone, seed:seed, odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length};
-  var r={cols:[col], c:cc, hot:filled.slice(), st:base.st, hotAll:base.hotAll, upAll:base.upAll, coldAll:base.coldAll, fOdd:base.fOdd, fLeft:base.fLeft, chain:true, prev:pp?pp.c:null};
+  var col={c:cc, pairs:pairs, single:single, sw:sw, hot:filled.map(pk), up:[], keep:keep.map(pk), gone:gone.map(pk), seed:seed, odd:cc.filter(isOdd).length, left:cc.filter(isLeft).length};
+  var r={cols:[col], c:cc, hot:col.hot, st:base.st, hotAll:base.hotAll, upAll:base.upAll, coldAll:base.coldAll, fOdd:base.fOdd, fLeft:base.fLeft, chain:true, prev:pp?pp.cols[0].pairs.map(pk):null};
   CH[key]=r; return r; }
 function ticketStart(id){ var ad=athDate(TIMES[id]), ids=dayIds(ad), first=ids[0]; return first+Math.floor((id-first)/NK)*NK; }
 function hits(col,d){ return d?col.c.filter(function(n){ return d.indexOf(n)>=0; }).length:null; }
@@ -281,9 +300,9 @@ function show(id){
   h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>στις στήλες</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span></div>';
   var NC=p.cols.length, ST=NC*0.5, c0=p.cols[0];
   h+='<div class="row" style="margin-top:8px"><button id="modeBtn">'+(p.chain?'🔗 Τρόπος: Αλυσίδα · πάτα για Καυτούς':'🔥 Τρόπος: Καυτοί 4 στήλες · πάτα για Αλυσίδα')+'</button></div>';
-  h+='<div class="muted" style="margin-top:8px">'+(p.chain?'🔗 Αλυσίδα · 1 στήλη των '+K+' (0,50€) · '+(c0.seed?'ξεκίνησε με τους '+K+' πρώτους σε αύξουσα σειρά της #'+(s-1):'από την προηγούμενη στήλη ('+p.prev.join(' ')+') έφυγαν όσοι βγήκαν στην #'+(s-1)+': '+(c0.gone.length?'<b>'+c0.gone.join(' ')+'</b>':'κανένας')+' · έμειναν '+(c0.keep.length?'<b>'+c0.keep.join(' ')+'</b>':'κανένας'))+(c0.hot.length?' · συμπλήρωσε με καυτούς <b>'+c0.hot.join(' ')+'</b>':''):'4 στήλες των '+K+' (0,50€ η καθεμιά, 2€ ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά')+'</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
+  h+='<div class="muted" style="margin-top:8px">'+(p.chain?'🔗 Αλυσίδα · 1 στήλη των '+K+' (0,50€) · '+'σε δυάδες · '+(c0.seed?'ξεκίνησε με τους πρώτους σε αύξουσα σειρά της #'+(s-1)+', ανά δύο':'από τις δυάδες ('+p.prev.join(' · ')+') έφυγαν όσες βγήκαν ολόκληρες στην #'+(s-1)+': '+(c0.gone.length?'<b>'+c0.gone.join(' · ')+'</b>':'καμία')+' · έμειναν '+(c0.keep.length?'<b>'+c0.keep.join(' · ')+'</b>':'καμία'))+(c0.hot.length?' · μπήκαν οι καυτές δυάδες <b>'+c0.hot.join(' · ')+'</b>':'')+(c0.single?' · μονός καυτός <b>'+c0.single+'</b>':''):'4 στήλες των '+K+' (0,50€ η καθεμιά, 2€ ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά')+'</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
   var tw=0; p.cols.forEach(function(col,ci){ var x=hits(col,dr), w=dr?pay(K,x):0; tw+=w;
-    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</span>'+swNote(col)+(p.chain?'':'<br><small class="muted">καυτοί '+col.hot.join(', ')+'</small>')+'</td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
+    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+(col.pairs?col.pairs.map(function(q){ return q.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join('-'); }).join(' · ')+(col.single?' · '+(dr&&dr.indexOf(col.single)>=0?'<b style="color:var(--yel)">'+col.single+'</b>':col.single):''):col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' '))+'</span>'+swNote(col)+(p.chain?'':'<br><small class="muted">καυτοί '+col.hot.join(', ')+'</small>')+'</td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
   h+='</table>';
   if(dr) h+='<div class="verdict '+(tw>ST?'ok':'')+'">Κέρδη '+eur(tw)+' από '+eur(ST)+'</div>';
   else h+='<div class="verdict" style="color:var(--gold)">Παίζονται τώρα</div>';
