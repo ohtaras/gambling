@@ -147,7 +147,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v97 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v98 · 29/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_45.html">4️⃣ Οι 45</a></footer>
 </div>
 <script>
 (function(){
@@ -221,6 +221,8 @@ var FILTERS=[
  {id:'mix', n:'⚖️ Μικτό', d:'Μισοί καυτοί και μισοί κρύοι.'},
  {id:'last', n:'🔁 Τελευταία κλήρωση', d:'Όσοι από τους 40 βγήκαν στην αμέσως προηγούμενη κλήρωση, και συμπλήρωμα από τους καυτούς.'},
  {id:'rnd', n:'🎲 Τυχαίοι', d:'Τυχαίοι αριθμοί (ίδιοι για κάθε δελτίο), για σύγκριση με την τύχη.'},
+ {id:'clh', n:'🧩 Συστάδα καυτών', d:'Σχέδιο cluster: οι αριθμοί της βάσης είναι κολλητοί στον πίνακα. Ξεκινά από τον πιο καυτό και μεγαλώνει κάθε φορά με τον πιο καυτό γείτονα (πάνω, κάτω, δεξιά, αριστερά). Η ισορροπία μονών/ζυγών δεν εφαρμόζεται, για να μείνει κολλητή η συστάδα.'},
+ {id:'cll', n:'🧩 Συστάδα τελευταίας', d:'Σχέδιο cluster: ξεκινά από τη μεγαλύτερη συστάδα κολλητών αριθμών της αμέσως προηγούμενης κλήρωσης στον πίνακα και τη μεγαλώνει με τους πιο καυτούς γείτονες, μέχρι να γίνουν όσοι θέλει το σύστημα.'},
  {id:'me', n:'✋ Δικοί μου', d:'Πάτα αριθμούς στον πίνακα για να φτιάξεις τη δική σου βάση· αν είναι λιγότεροι από όσους θέλει το σύστημα, συμπληρώνονται από τους καυτούς.'}];
 var FLT=lsGet('sy2_f')||'hot'; if(!FILTERS.some(function(f){ return f.id===FLT; })) FLT='hot';
 var BAL=lsGet('sy2_bal')==='1';
@@ -234,7 +236,29 @@ function statsAt(id){ var cnt={}, rec={}, gap={}, have=0, half=Math.floor(HW/2);
   return {cnt:cnt,rec:rec,gap:gap,have:have}; }
 function rng(seed){ var s=(seed%2147483646)+1; return function(){ s=s*16807%2147483647; return (s-1)/2147483646; }; }
 /* σειρά προτίμησης όλων των 40 για κάθε φίλτρο */
+/* συστάδα (σχέδιο cluster) πάνω στον πίνακα: ξεκινά από έναν αριθμό και μεγαλώνει πάντα από γειτονικά κουτάκια (πάνω/κάτω/δεξιά/αριστερά) */
+function clusterRank(st,v,seeds,allow){ var W=USE80?10:8, L=LAY40, pos={}, c=st.cnt, r=st.rec, sc=function(n){ return 2*c[n]+(2*r[n]-c[n])*0.5; };
+  L.forEach(function(n,i){ pos[n]=i; });
+  var start=seeds&&seeds.length?seeds:[S40.slice().sort(function(a,b){ return sc(b)-sc(a)||a-b; })[0]], inC={}, out=[];
+  start.forEach(function(n){ if(!inC[n]&&out.length<v){ inC[n]=1; out.push(n); } });
+  while(out.length<v){ var best=null, bs=-1e9;
+    out.forEach(function(n){ var i=pos[n], x=i%W, y=Math.floor(i/W);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var xx=x+d[0], yy=y+d[1]; if(xx<0||xx>=W||yy<0) return; var m=L[yy*W+xx];
+        if(m===undefined||inC[m]||(allow&&!allow[m])) return; var q=sc(m); if(q>bs||(q===bs&&m<best)){ bs=q; best=m; } }); });
+    if(best===null) break; inC[best]=1; out.push(best); }
+  return out; }
+function lastCluster(st,s,v){ var d=NUMS[s-1]; if(!d) return clusterRank(st,v);
+  var on={}; d.forEach(function(n){ if(IN40[n]) on[n]=1; });
+  var W=USE80?10:8, L=LAY40, pos={}, seen={}, bestC=[]; L.forEach(function(n,i){ pos[n]=i; });
+  Object.keys(on).map(Number).forEach(function(n0){ if(seen[n0]) return; var comp=[], q=[n0]; seen[n0]=1;
+    while(q.length){ var n=q.pop(); comp.push(n); var i=pos[n], x=i%W, y=Math.floor(i/W);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dd){ var xx=x+dd[0], yy=y+dd[1]; if(xx<0||xx>=W||yy<0) return; var m=L[yy*W+xx]; if(m!==undefined&&on[m]&&!seen[m]){ seen[m]=1; q.push(m); } }); }
+    if(comp.length>bestC.length) bestC=comp; });
+  var c=st.cnt, top=bestC.slice().sort(function(a,b){ return c[b]-c[a]||a-b; })[0];
+  if(bestC.length>v){ var al={}; bestC.forEach(function(n){ al[n]=1; }); return clusterRank(st,v,[top],al); }
+  return clusterRank(st,v,bestC.sort(function(a,b){ return c[b]-c[a]||a-b; })); }
 function ranking(f,s,st){ var c=st.cnt, r=st.rec, g=st.gap, tr=function(n){ return 2*r[n]-c[n]; };
+  if(f==='clh'||f==='cll'){ var V=SYSTEMS[SYS].v, cl=f==='clh'?clusterRank(st,V):lastCluster(st,s,V), inn={}; cl.forEach(function(n){ inn[n]=1; }); return cl.concat(S40.filter(function(n){ return !inn[n]; })); }
   var hot=S40.slice().sort(function(a,b){ return c[b]-c[a]||tr(b)-tr(a)||g[a]-g[b]||a-b; });
   if(f==='hot') return hot;
   if(f==='up') return S40.slice().sort(function(a,b){ return tr(b)-tr(a)||c[b]-c[a]||a-b; });
@@ -246,7 +270,7 @@ function ranking(f,s,st){ var c=st.cnt, r=st.rec, g=st.gap, tr=function(n){ retu
   if(f==='me'){ return MINE.concat(hot.filter(function(n){ return MINE.indexOf(n)<0; })); }
   return hot; }
 function pickBase(f,s,st,v){ var rk=ranking(f,s,st);
-  if(!BAL||f==='me') return rk.slice(0,v);
+  if(!BAL||f==='me'||f==='clh'||f==='cll') return rk.slice(0,v);
   var c=st.cnt, tot=0, odd=0, left=0; S40.forEach(function(n){ tot+=c[n]; if(isOdd(n)) odd+=c[n]; if(isLeft(n)) left+=c[n]; });
   var tO=Math.round(v*(tot?odd/tot:.5)), tL=Math.round(v*(tot?left/tot:.5)), pick=[], pool=rk.slice();
   while(pick.length<v&&pool.length){ var o=pick.filter(isOdd).length, l=pick.filter(isLeft).length, best=0, bs=-1e9;
