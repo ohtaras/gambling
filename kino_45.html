@@ -140,7 +140,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v104 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v105 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -182,6 +182,7 @@ function hm(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens'
 function fmtDay(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',weekday:'long',day:'numeric',month:'numeric'}).format(new Date(ms));}
 function addDays(d,k){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10);}
 function valid(d){return d&&d.status==='results'&&d.winningNumbers&&d.winningNumbers.list&&d.winningNumbers.list.length===20;}
+function sqCols(n){ return Math.ceil(Math.sqrt(n)); }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
 /* ---------- κληρώσεις από τον ΟΠΑΠ ---------- */
@@ -282,12 +283,12 @@ function drawWin(p,d){ var w=0; p.cols.forEach(function(col){ w+=pay(K,hits(col,
 
 /* ---------- εμφάνιση ---------- */
 function board45(dr){
-  var h='<div class="grid" aria-label="Οι 45 αριθμοί">';
+  var h='<div class="grid" style="grid-template-columns:repeat('+sqCols(S45.length)+',1fr)" aria-label="Οι 45 αριθμοί">';
   S45.forEach(function(n){ h+='<i class="'+(dr&&dr.indexOf(n)>=0?'w':'')+'">'+n+'</i>'; });
   return h+'</div>';
 }
 function board40(p,dr){
-  var h='<div class="grid '+((MINK===3&&!HALF)?'g8':'g10')+'" aria-label="Οι αριθμοί του πίνακα">', hs={}, us={}, cs={};
+  var h='<div class="grid" style="grid-template-columns:repeat('+sqCols(LAY40.length)+',1fr)" aria-label="Οι αριθμοί του πίνακα">', hs={}, us={}, cs={};
   if(p){ p.hotAll.forEach(function(n){ hs[n]=1; }); p.upAll.forEach(function(n){ us[n]=1; }); p.coldAll.forEach(function(n){ cs[n]=1; }); }
   LAY40.forEach(function(n){ var cl=[]; if(p&&p.c.indexOf(n)>=0) cl.push('in'); if(dr&&dr.indexOf(n)>=0) cl.push('w'); if(hs[n]) cl.push('hot'); else if(cs[n]) cl.push('cold'); else if(us[n]) cl.push('up');
     h+='<i class="'+cl.join(' ')+'">'+n+'</i>'; });
