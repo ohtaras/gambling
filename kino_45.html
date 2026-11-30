@@ -115,6 +115,7 @@ body.hasbar .wrap{padding-bottom:90px}
     <h2>⚙️ Ρυθμίσεις</h2>
     <div class="row">
       <label class="f">🎯 Αριθμοί στη στήλη<select id="K"></select></label>
+      <label class="f">🧾 Στήλες (Καυτοί)<select id="NCOLS"><option value="1">1 στήλη</option><option value="2">2 στήλες</option><option value="3">3 στήλες</option><option value="4">4 στήλες</option><option value="5">5 στήλες</option><option value="6">6 στήλες</option></select></label>
       <label class="f">🎟️ Παίζεται για<select id="NK"></select></label>
       <label class="f">🔥 Καυτός = πιο συχνός στις<select id="HW"><option value="5">5 τελευταίες</option><option value="10">10 τελευταίες</option><option value="20">20 τελευταίες</option><option value="50">50 τελευταίες</option><option value="100">100 τελευταίες</option></select></label>
     </div>
@@ -137,7 +138,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v101 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v102 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -202,7 +203,7 @@ function statsAt(id){ var cnt={}, rec={}, have=0, half=Math.floor(HW/2);
   S40.forEach(function(n){ cnt[n]=0; rec[n]=0; });
   for(var i=id-HW;i<id;i++){ var d=NUMS[i]; if(!d) continue; have++; d.forEach(function(n){ if(IN40[n]){ cnt[n]++; if(i>=id-half) rec[n]++; } }); }
   return {cnt:cnt,rec:rec,have:have,half:half}; }
-var NCOL=4;
+var NCOL=+(lsGet('s45_cols')||1); if(!(NCOL>=1&&NCOL<=6)) NCOL=1;
 function predictHot(s){ var st=statsAt(s); if(st.have<Math.min(HW,15)) return null;
   var c=st.cnt, r=st.rec, trend=function(n){ return 2*r[n]-c[n]; };
   /* μονά/ζυγά και αριστερά/δεξιά: η αναλογία ανάμεσα στους αριθμούς των 40 που βγήκαν στις τελευταίες κληρώσεις */
@@ -299,10 +300,10 @@ function show(id){
   h+=board40(p,dr);
   h+='<div class="key"><span><i style="background:var(--yel)"></i>βγήκε</span><span><i style="background:#3a3410;box-shadow:inset 0 0 0 2px var(--gold)"></i>στις στήλες</span><span><i style="background:var(--red);border-radius:50%"></i>καυτός</span><span><b style="color:var(--tq)">↑</b> τείνει</span><span>❄ κρύος</span></div>';
   var NC=p.cols.length, ST=NC*0.5, c0=p.cols[0];
-  h+='<div class="row" style="margin-top:8px"><button id="modeBtn">'+(p.chain?'🔗 Τρόπος: Αλυσίδα · πάτα για Καυτούς':'🔥 Τρόπος: Καυτοί 4 στήλες · πάτα για Αλυσίδα')+'</button></div>';
-  h+='<div class="muted" style="margin-top:8px">'+(p.chain?'🔗 Αλυσίδα · 1 στήλη των '+K+' (0,50€) · '+'σε δυάδες · '+(c0.seed?'ξεκίνησε με τους πρώτους σε αύξουσα σειρά της #'+(s-1)+', ανά δύο':'από τις δυάδες ('+p.prev.join(' · ')+') έφυγαν όσες βγήκαν ολόκληρες στην #'+(s-1)+': '+(c0.gone.length?'<b>'+c0.gone.join(' · ')+'</b>':'καμία')+' · έμειναν '+(c0.keep.length?'<b>'+c0.keep.join(' · ')+'</b>':'καμία'))+(c0.hot.length?' · μπήκαν οι καυτές δυάδες <b>'+c0.hot.join(' · ')+'</b>':'')+(c0.single?' · μονός καυτός <b>'+c0.single+'</b>':''):'4 στήλες των '+K+' (0,50€ η καθεμιά, 2€ ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά')+'</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
+  h+='<div class="row" style="margin-top:8px"><button id="modeBtn">'+(p.chain?'🔗 Τρόπος: Αλυσίδα · πάτα για Καυτούς':'🔥 Τρόπος: Καυτοί '+(NCOL===1?'1 στήλη':NCOL+' στήλες')+' · πάτα για Αλυσίδα')+'</button></div>';
+  h+='<div class="muted" style="margin-top:8px">'+(p.chain?'🔗 Αλυσίδα · 1 στήλη των '+K+' (0,50€) · '+'σε δυάδες · '+(c0.seed?'ξεκίνησε με τους πρώτους σε αύξουσα σειρά της #'+(s-1)+', ανά δύο':'από τις δυάδες ('+p.prev.join(' · ')+') έφυγαν όσες βγήκαν ολόκληρες στην #'+(s-1)+': '+(c0.gone.length?'<b>'+c0.gone.join(' · ')+'</b>':'καμία')+' · έμειναν '+(c0.keep.length?'<b>'+c0.keep.join(' · ')+'</b>':'καμία'))+(c0.hot.length?' · μπήκαν οι καυτές δυάδες <b>'+c0.hot.join(' · ')+'</b>':'')+(c0.single?' · μονός καυτός <b>'+c0.single+'</b>':''):(NC===1?'1 στήλη':NC+' στήλες')+' των '+K+' (0,50€ η καθεμιά, '+eur(ST)+' ανά κλήρωση) · τελευταίες: '+pct(p.fOdd)+' μονά, '+pct(p.fLeft)+' αριστερά')+'</div><table><tr><th>Στήλη</th><th>Αριθμοί</th><th class="c">'+(dr?'Επιτυχίες':'Μ/Ζ · Α/Δ')+'</th></tr>';
   var tw=0; p.cols.forEach(function(col,ci){ var x=hits(col,dr), w=dr?pay(K,x):0; tw+=w;
-    h+='<tr><td><b>'+'ΑΒΓΔ'.charAt(ci)+'</b></td><td><span class="nums">'+(col.pairs?col.pairs.map(function(q){ return q.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join('-'); }).join(' · ')+(col.single?' · '+(dr&&dr.indexOf(col.single)>=0?'<b style="color:var(--yel)">'+col.single+'</b>':col.single):''):col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' '))+'</span>'+swNote(col)+(p.chain?'':'<br><small class="muted">καυτοί '+col.hot.join(', ')+'</small>')+'</td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
+    h+='<tr><td><b>'+'ΑΒΓΔΕΖ'.charAt(ci)+'</b></td><td><span class="nums">'+(col.pairs?col.pairs.map(function(q){ return q.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join('-'); }).join(' · ')+(col.single?' · '+(dr&&dr.indexOf(col.single)>=0?'<b style="color:var(--yel)">'+col.single+'</b>':col.single):''):col.c.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' '))+'</span>'+swNote(col)+(p.chain?'':'<br><small class="muted">καυτοί '+col.hot.join(', ')+'</small>')+'</td><td class="c">'+(dr?'<b class="'+(good(K,x)?'ok':'')+'">'+x+'/'+K+'</b>'+(w?'<br><small>'+eur(w)+'</small>':''):col.odd+'/'+(K-col.odd)+' · '+col.left+'/'+(K-col.left))+'</td></tr>'; });
   h+='</table>';
   if(dr) h+='<div class="verdict '+(tw>ST?'ok':'')+'">Κέρδη '+eur(tw)+' από '+eur(ST)+'</div>';
   else h+='<div class="verdict" style="color:var(--gold)">Παίζονται τώρα</div>';
@@ -359,6 +360,7 @@ $('K').value=String(K); $('NK').value=String(NK); $('HW').value=String(HW);
 document.addEventListener('click',function(e){ if(!e.target.closest('#modeBtn')) return; MODE=MODE==='chain'?'hot':'chain'; lsSet('s45_mode',MODE); CH={}; refresh(); });
 function refresh(){ if(!CUR) return; go.day=null; go(CUR); }
 $('K').onchange=function(){ K=+this.value; lsSet('s45_K',K); refresh(); };
+$('NCOLS').value=String(NCOL); $('NCOLS').onchange=function(){ NCOL=+this.value; lsSet('s45_cols',NCOL); refresh(); };
 $('NK').onchange=function(){ NK=+this.value; lsSet('s45_N',NK); refresh(); };
 $('HW').onchange=function(){ HW=+this.value; lsSet('s45_hw5',HW); refresh(); };
 
