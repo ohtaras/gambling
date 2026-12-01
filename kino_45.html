@@ -140,7 +140,7 @@ body.hasbar .wrap{padding-bottom:90px}
   </div>
 
   <div id="fbar" style="display:none"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v107 · 30/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v109 · 01/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a></footer>
 </div>
 <script>
 (function(){
@@ -342,7 +342,10 @@ function renderDay(ad){
 /* ---------- πλοήγηση ---------- */
 function go(id){
   var ensure=TIMES[id]?athDayLoad(athDate(TIMES[id])):fetch(API+'/'+id,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ if(d&&d.drawTime){ TIMES[id]=d.drawTime; return athDayLoad(athDate(d.drawTime)); } }).catch(function(){});
-  return ensure.then(function(){ if(!TIMES[id]) return; return Promise.all([ensurePrev(ticketStart(id)),ensurePrev(dayIds(athDate(TIMES[id]))[0])]); }).then(function(){ if(!TIMES[id]) return;
+  return ensure.then(function(){ if(!TIMES[id]) return;
+    var ad0=athDate(TIMES[id]), ps=Promise.all([ensurePrev(ticketStart(id)),ensurePrev(dayIds(ad0)[0])]);
+    if(ad0!==go.day){ try{ show(id); }catch(e){} $('nDate').value=ad0; ['day','cmp'].forEach(function(k){ var el=$(k); if(el) el.innerHTML='<div class="muted">⏳ Φόρτωση ιστορικού των 4 προηγούμενων ημερών…</div>'; }); }
+    return ps; }).then(function(){ if(!TIMES[id]) return; if(typeof CH!=='undefined') CH={};
     show(id); var ad=athDate(TIMES[id]); if(ad!==go.day){ go.day=ad; renderDay(ad); } $('nDate').value=ad; });
 }
 function stepTo(dir){ var id=CUR+dir, max=ACTIVE?ACTIVE.drawId:LATEST; if(id>max) return Promise.resolve();
