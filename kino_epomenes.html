@@ -149,7 +149,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
     <h2>⚙️ Ρυθμίσεις</h2>
     <div class="row">
       <label class="f">Επόμενες κληρώσεις<select id="NX"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
-      <label class="f">Χρώματα με βάση τις προηγούμενες<select id="WN"><option value="10">10 κληρώσεις</option><option value="20">20 κληρώσεις</option></select></label>
+      <label class="f">Χρώματα με βάση τις προηγούμενες<select id="WN"><option value="3">3 κληρώσεις</option><option value="4">4 κληρώσεις</option><option value="5">5 κληρώσεις</option><option value="6">6 κληρώσεις</option><option value="7">7 κληρώσεις</option><option value="8">8 κληρώσεις</option><option value="9">9 κληρώσεις</option><option value="10">10 κληρώσεις</option><option value="11">11 κληρώσεις</option><option value="12">12 κληρώσεις</option><option value="13">13 κληρώσεις</option><option value="14">14 κληρώσεις</option><option value="15">15 κληρώσεις</option><option value="16">16 κληρώσεις</option><option value="17">17 κληρώσεις</option><option value="18">18 κληρώσεις</option><option value="19">19 κληρώσεις</option><option value="20">20 κληρώσεις</option><option value="21">21 κληρώσεις</option><option value="22">22 κληρώσεις</option><option value="23">23 κληρώσεις</option><option value="24">24 κληρώσεις</option><option value="25">25 κληρώσεις</option><option value="26">26 κληρώσεις</option><option value="27">27 κληρώσεις</option><option value="28">28 κληρώσεις</option><option value="29">29 κληρώσεις</option><option value="30">30 κληρώσεις</option><option value="31">31 κληρώσεις</option><option value="32">32 κληρώσεις</option><option value="33">33 κληρώσεις</option><option value="34">34 κληρώσεις</option><option value="35">35 κληρώσεις</option><option value="36">36 κληρώσεις</option><option value="37">37 κληρώσεις</option><option value="38">38 κληρώσεις</option><option value="39">39 κληρώσεις</option><option value="40">40 κληρώσεις</option><option value="41">41 κληρώσεις</option><option value="42">42 κληρώσεις</option><option value="43">43 κληρώσεις</option><option value="44">44 κληρώσεις</option><option value="45">45 κληρώσεις</option><option value="46">46 κληρώσεις</option><option value="47">47 κληρώσεις</option><option value="48">48 κληρώσεις</option><option value="49">49 κληρώσεις</option><option value="50">50 κληρώσεις</option></select></label>
     </div>
     <label class="tg"><span>⚪ Δείξε αχνά και τους υπόλοιπους αριθμούς που βγήκαν στις επόμενες</span><span class="sw"><input type="checkbox" id="tOther"><span></span></span></label>
     <label class="tg"><span>📊 Σύνοψη: πόσοι ξαναβγήκαν ανά χρώμα</span><span class="sw"><input type="checkbox" id="tSum"><span></span></span></label>
@@ -160,11 +160,11 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
 
   <div class="card" id="how">
     <h2>❓ Πώς δουλεύει</h2>
-    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις <b>10</b> (ή 20) κληρώσεις πριν από αυτήν. Με 10 κληρώσεις: <b>🔴 καυτά</b> 4+ φορές, <b>🟠 τείνουν καυτά</b> 3, <b>🔵 τείνουν κρύα</b> 1–2, <b>⚪ κρύα</b> 0 (ο μέσος όρος είναι 2,5). Με 20: 8+, 6–7, 2–5, 0–1.<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br><b>Ξεκινάει</b> με βάση την κλήρωση <b>5 πριν από την τελευταία</b> (γενικά: τελευταία μείον όσες επόμενες έχεις διαλέξει), ώστε να φαίνονται οι 5 επόμενες ως την τελευταία που έγινε. Όσο μένεις εκεί (⏱), η βάση προχωράει μόνη της με κάθε νέα κλήρωση.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
+    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις προηγούμενες κληρώσεις (από 3 έως 50, προεπιλογή 10). Ο μέσος όρος είναι το ένα τέταρτο τους. <b>🔴 Καυτά</b> 1,5 φορές πάνω από τον μέσο όρο, <b>🟠 τείνουν καυτά</b> 1,2 φορές, <b>⚪ κρύα</b> έως το 1/5 του, <b>🔵 τείνουν κρύα</b> ενδιάμεσα. Π.χ. με 10: 4+, 3, 1–2, 0 · με 20: 8+, 6–7, 2–5, 0–1 · με 50: 19+, 15–18, 3–14, 0–2. Τα ακριβή όρια φαίνονται κάτω από τον πίνακα της βάσης.<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br><b>Ξεκινάει</b> με βάση την κλήρωση <b>5 πριν από την τελευταία</b> (γενικά: τελευταία μείον όσες επόμενες έχεις διαλέξει), ώστε να φαίνονται οι 5 επόμενες ως την τελευταία που έγινε. Όσο μένεις εκεί (⏱), η βάση προχωράει μόνη της με κάθε νέα κλήρωση.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v117 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v118 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -191,7 +191,11 @@ function day(u){ var out=[]; function pg(p){ return fetch(API+'/draw-date/'+u+'/
 function head(){ return fetch(API+'/last/'+Math.max(WN+NX+2,12),{cache:'no-store'}).then(function(r){return r.json();}).then(function(a){ a.forEach(keep); ACTIVE=a.filter(function(d){return d.status!=='results';})[0]||null; }); }
 
 /* κατηγορίες: με 10 κληρώσεις 4+ / 3 / 1–2 / 0 — με 20: 8+ / 6–7 / 2–5 / 0–1 */
-function cat(c){ if(WN===20) return c>=8?'hot':c>=6?'th':c>=2?'tc':'cold'; return c>=4?'hot':c===3?'th':c>=1?'tc':'cold'; }
+/* όρια ανάλογα με το πόσες προηγούμενες: μέσος όρος e = WN/4 · καυτά ≥ 1,5e · τείνουν καυτά ≥ 1,2e · κρύα ≤ 0,2e (π.χ. 10 → 4+ / 3 / 1–2 / 0, 20 → 8+ / 6–7 / 2–5 / 0–1) */
+function TH(){ var e=WN/4, hot=Math.max(2,Math.ceil(1.5*e)), th=Math.max(1,Math.min(hot-1,Math.round(1.2*e))), cold=Math.min(th-1,Math.floor(0.2*e)); return {hot:hot,th:th,cold:cold}; }
+function cat(c){ var t=TH(); return c>=t.hot?'hot':c>=t.th?'th':c<=t.cold?'cold':'tc'; }
+function rng(a,b){ return a>b?'—':a===b?String(a):a+'–'+b; }
+function thrText(){ var t=TH(); return '🔴 '+t.hot+'+ · 🟠 '+rng(t.th,t.hot-1)+' · 🔵 '+rng(t.cold+1,t.th-1)+' · ⚪ '+rng(0,t.cold)+' φορές στις '+WN; }
 var NAMES={hot:'🔴 Καυτά',th:'🟠 Τείνουν καυτά',tc:'🔵 Τείνουν κρύα',cold:'⚪ Κρύα'};
 function board(colors,other,cnt){ var h='<div class="grid">';
   for(var n=1;n<=80;n++){ var c=colors[n]; h+='<i class="'+(c?'k-'+c:(other&&other[n]?'k-oth':''))+'">'+n+(cnt&&c?'<s>'+cnt[n]+'</s>':'')+'</i>'; }
@@ -206,7 +210,7 @@ function render(){
   $('nId').value=BASE; $('nDate').value=athDate(b.drawTime); $('nTime').value=hm(b.drawTime);
   var h='<h2>🎯 Κλήρωση βάσης #'+BASE+' · '+fday(b.drawTime)+' · '+hm(b.drawTime)+'</h2>';
   h+=board(col,null,cnt);
-  h+='<div class="muted">Χρώμα = φορές στις '+WN+' προηγούμενες κληρώσεις'+(valid(D[BASE-WN])&&valid(D[BASE-1])?' ('+hm(D[BASE-WN].drawTime)+'–'+hm(D[BASE-1].drawTime)+')':'')+' · μικρό νούμερο = φορές'+(miss?' · ⚠️ λείπουν '+miss:'')+'</div>';
+  h+='<div class="muted">Χρώμα = φορές στις '+WN+' προηγούμενες κληρώσεις'+(valid(D[BASE-WN])&&valid(D[BASE-1])?' ('+hm(D[BASE-WN].drawTime)+'–'+hm(D[BASE-1].drawTime)+')':'')+' · μικρό νούμερο = φορές<br>Όρια: '+thrText()+(miss?' · ⚠️ λείπουν '+miss:'')+'</div>';
   h+='<table>'+['hot','th','tc','cold'].map(function(k){ return '<tr><td>'+NAMES[k]+'</td><td class="nums">'+(groups[k].join(' ')||'—')+'</td><td class="c">'+groups[k].length+'</td></tr>'; }).join('')+'</table>';
   $('base').innerHTML=h;
   var out='', tot={hot:0,th:0,tc:0,cold:0}, PD=[];
