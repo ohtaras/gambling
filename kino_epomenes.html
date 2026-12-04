@@ -166,7 +166,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v119 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v120 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -254,7 +254,7 @@ function render(){
     var hd='<tr><th></th>'+PD.map(function(x){ return '<th class="c">+'+x.k+'<br><small>'+hm(x.t)+'</small></th>'; }).join('')+'</tr>';
     var rows=CL.filter(function(x){ return G[x].n.length; }).map(function(x){ var g=G[x], n=g.n.length; return '<tr><td title="'+g.C.name+'">'+dot(g.C)+(CM===0?' <small>'+g.C.name.split(' ')[0]+'×</small>':'')+' <small>('+n+')</small></td>'+PD.map(function(p){ return '<td class="c'+(HL(p.r[x],n)?' hl':'')+'"><b>'+p.r[x]+'</b>/'+n+'</td>'; }).join('')+'</tr>'; }).join('');
     var all='<tr><td><b>Όλοι</b></td>'+PD.map(function(p){ return '<td class="c'+(HL(p.all,20,0.4)?' hl':'')+'"><b>'+p.all+'</b>/20</td>'; }).join('')+'</tr>';
-    var leg=CM===0?'Κάθε γραμμή = οι αριθμοί της βάσης που είχαν βγει τόσες φορές (π.χ. «5×») στις '+WN+' προηγούμενες':CL.map(function(x){ return G[x].C.em+' '+G[x].C.name.toLowerCase(); }).join(' · ');
+    var leg=CM===0?'Κάθε γραμμή = οι αριθμοί της βάσης που είχαν βγει τόσες φορές (π.χ. «5×») στις '+WN+' προηγούμενες':CL.filter(function(x){ return G[x].n.length; }).map(function(x){ return G[x].C.em+' '+G[x].C.name.toLowerCase(); }).join(' · ')+(WN<8?' · <b>με '+WN+' προηγούμενες δεν χωράνε όλες οι κατηγορίες — δοκίμασε 10 ή 20</b>':'');
     sumh='<div class="card" id="sumcard"><h2>📊 Πόσοι ξαναβγήκαν σε κάθε κλήρωση · βάση #'+BASE+' ('+hm(b.drawTime)+')</h2><div style="overflow-x:auto"><table class="sumt">'+hd+rows+all+'</table></div><div class="muted">Π.χ. «4/11» = από τους 11 αριθμούς αυτής της κατηγορίας στη βάση, ξαναβγήκαν 4 σε εκείνη την κλήρωση. Με την τύχη ξαναβγαίνει περίπου 1 στους 4 (5 από τους 20). '+leg+' · σε παρένθεση πόσους έχει η βάση.<br><span style="background:#2ecc40;color:#062b10;border-radius:5px;padding:0 5px;font-weight:700">πράσινο</span> = ξαναβγήκε τουλάχιστον το μισό (π.χ. 6/10, 3/6, 2/4) — στα «Όλοι» 8/20 και πάνω.</div></div>'; }
   $('sumc').innerHTML=sumh; if(lsGet('ep_c_sumcard')==='1'&&$('sumcard')) $('sumcard').classList.add('closed');
   $('next').innerHTML=out;
