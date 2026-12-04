@@ -150,7 +150,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
     <h2>⚙️ Ρυθμίσεις</h2>
     <div class="row">
       <label class="f">Επόμενες κληρώσεις<select id="NX"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
-      <label class="f">Κατηγορίες<select id="CM"><option value="4">4 (καυτά … κρύα)</option><option value="6">6 (+ πολύ καυτά, μέτρια)</option><option value="0">Μία για κάθε πλήθος φορών</option></select></label>
+      <label class="f">Κατηγορίες<select id="CM"><option value="4">4 (καυτά … κρύα)</option><option value="6">6 (+ πολύ καυτά, μέτρια)</option><option value="0">Μία για κάθε πλήθος φορών</option><option value="9">9: καυτά / μέτρια / κρύα × ανεβαίνουν / σταθερά / πέφτουν</option><option value="7">7: πόσο πρόσφατα βγήκε τελευταία φορά</option></select></label>
       <label class="f">Χρώματα με βάση τις προηγούμενες<select id="WN"><option value="3">3 κληρώσεις</option><option value="4">4 κληρώσεις</option><option value="5">5 κληρώσεις</option><option value="6">6 κληρώσεις</option><option value="7">7 κληρώσεις</option><option value="8">8 κληρώσεις</option><option value="9">9 κληρώσεις</option><option value="10">10 κληρώσεις</option><option value="11">11 κληρώσεις</option><option value="12">12 κληρώσεις</option><option value="13">13 κληρώσεις</option><option value="14">14 κληρώσεις</option><option value="15">15 κληρώσεις</option><option value="16">16 κληρώσεις</option><option value="17">17 κληρώσεις</option><option value="18">18 κληρώσεις</option><option value="19">19 κληρώσεις</option><option value="20">20 κληρώσεις</option><option value="21">21 κληρώσεις</option><option value="22">22 κληρώσεις</option><option value="23">23 κληρώσεις</option><option value="24">24 κληρώσεις</option><option value="25">25 κληρώσεις</option><option value="26">26 κληρώσεις</option><option value="27">27 κληρώσεις</option><option value="28">28 κληρώσεις</option><option value="29">29 κληρώσεις</option><option value="30">30 κληρώσεις</option><option value="31">31 κληρώσεις</option><option value="32">32 κληρώσεις</option><option value="33">33 κληρώσεις</option><option value="34">34 κληρώσεις</option><option value="35">35 κληρώσεις</option><option value="36">36 κληρώσεις</option><option value="37">37 κληρώσεις</option><option value="38">38 κληρώσεις</option><option value="39">39 κληρώσεις</option><option value="40">40 κληρώσεις</option><option value="41">41 κληρώσεις</option><option value="42">42 κληρώσεις</option><option value="43">43 κληρώσεις</option><option value="44">44 κληρώσεις</option><option value="45">45 κληρώσεις</option><option value="46">46 κληρώσεις</option><option value="47">47 κληρώσεις</option><option value="48">48 κληρώσεις</option><option value="49">49 κληρώσεις</option><option value="50">50 κληρώσεις</option></select></label>
     </div>
     <label class="tg"><span>⚪ Δείξε αχνά και τους υπόλοιπους αριθμούς που βγήκαν στις επόμενες</span><span class="sw"><input type="checkbox" id="tOther"><span></span></span></label>
@@ -162,11 +162,11 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
 
   <div class="card" id="how">
     <h2>❓ Πώς δουλεύει</h2>
-    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις προηγούμενες κληρώσεις (από 3 έως 50, προεπιλογή 10). Ο μέσος όρος είναι το ένα τέταρτο τους. <b>🔴 Καυτά</b> 1,5 φορές πάνω από τον μέσο όρο, <b>🟠 τείνουν καυτά</b> 1,2 φορές, <b>⚪ κρύα</b> έως το 1/5 του, <b>🔵 τείνουν κρύα</b> ενδιάμεσα. Π.χ. με 10: 4+, 3, 1–2, 0 · με 20: 8+, 6–7, 2–5, 0–1 · με 50: 19+, 15–18, 3–14, 0–2. Τα ακριβή όρια φαίνονται κάτω από τον πίνακα της βάσης.<br><b>Κατηγορίες:</b> 4 (όπως πάνω), 6 (προστίθενται 🟥 πολύ καυτά, από 2 φορές τον μέσο όρο, και 🟡 μέτρια, γύρω από τον μέσο όρο), ή μία για κάθε πλήθος φορών (0×, 1×, 2× … με χρώμα από κρύο μπλε ως καυτό κόκκινο).<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br><b>Ξεκινάει</b> με βάση την κλήρωση <b>5 πριν από την τελευταία</b> (γενικά: τελευταία μείον όσες επόμενες έχεις διαλέξει), ώστε να φαίνονται οι 5 επόμενες ως την τελευταία που έγινε. Όσο μένεις εκεί (⏱), η βάση προχωράει μόνη της με κάθε νέα κλήρωση.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
+    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις προηγούμενες κληρώσεις (από 3 έως 50, προεπιλογή 10). Ο μέσος όρος είναι το ένα τέταρτο τους. <b>🔴 Καυτά</b> 1,5 φορές πάνω από τον μέσο όρο, <b>🟠 τείνουν καυτά</b> 1,2 φορές, <b>⚪ κρύα</b> έως το 1/5 του, <b>🔵 τείνουν κρύα</b> ενδιάμεσα. Π.χ. με 10: 4+, 3, 1–2, 0 · με 20: 8+, 6–7, 2–5, 0–1 · με 50: 19+, 15–18, 3–14, 0–2. Τα ακριβή όρια φαίνονται κάτω από τον πίνακα της βάσης.<br><b>Άλλοι τρόποι:</b> <b>9 κατηγορίες</b> = καυτά / μέτρια / κρύα και, για το καθένα, αν <b>ανεβαίνει ↑</b> (βγήκε πιο πολύ στο πιο πρόσφατο μισό των προηγούμενων), <b>μένει σταθερό →</b> ή <b>πέφτει ↓</b>. <b>7 κατηγορίες</b> = πόσο πρόσφατα βγήκε τελευταία φορά: στην αμέσως προηγούμενη, πριν 2, 3–4, 5–7, 8–12, 13–20, 21+ (θέλει 20–50 προηγούμενες).<br><b>Κατηγορίες:</b> 4 (όπως πάνω), 6 (προστίθενται 🟥 πολύ καυτά, από 2 φορές τον μέσο όρο, και 🟡 μέτρια, γύρω από τον μέσο όρο), ή μία για κάθε πλήθος φορών (0×, 1×, 2× … με χρώμα από κρύο μπλε ως καυτό κόκκινο).<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br><b>Ξεκινάει</b> με βάση την κλήρωση <b>5 πριν από την τελευταία</b> (γενικά: τελευταία μείον όσες επόμενες έχεις διαλέξει), ώστε να φαίνονται οι 5 επόμενες ως την τελευταία που έγινε. Όσο μένεις εκεί (⏱), η βάση προχωράει μόνη της με κάθε νέα κλήρωση.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v120 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v121 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -196,7 +196,7 @@ function head(){ return fetch(API+'/last/'+Math.max(WN+NX+2,12),{cache:'no-store
    4 κατηγορίες: καυτά ≥ 1,5e · τείνουν καυτά ≥ 1,2e · κρύα ≤ 0,2e · τείνουν κρύα ενδιάμεσα (10 → 4+ / 3 / 1–2 / 0 · 20 → 8+ / 6–7 / 2–5 / 0–1)
    6 κατηγορίες: + πολύ καυτά ≥ 2e και μέτρια ≥ 0,8e (γύρω από τον μέσο όρο)
    ανά φορές: κάθε πλήθος φορών είναι δική του κατηγορία, με χρώμα από κρύο (μπλε/λευκό) σε καυτό (κόκκινο) */
-var CM=+(lsGet('ep_cm')||4); if([4,6,0].indexOf(CM)<0) CM=4;
+var CM=+(lsGet('ep_cm')||4); if([4,6,0,9,7].indexOf(CM)<0) CM=4;
 function TH(){ var e=WN/4, hot=Math.max(2,Math.ceil(1.5*e)), th=Math.max(1,Math.min(hot-1,Math.round(1.2*e))), cold=Math.min(th-1,Math.floor(0.2*e));
   var vh=Math.max(hot+1,Math.ceil(2*e)), mid=Math.max(cold+1,Math.min(th-1,Math.round(0.8*e))); return {hot:hot,th:th,cold:cold,vh:vh,mid:mid,e:e}; }
 function rng(a,b){ return a>b?'—':a===b?String(a):a+'–'+b; }
@@ -204,7 +204,17 @@ var C4={vh:{em:'🟥',name:'Πολύ καυτά',bg:'#9d0208',fg:'#fff'},hot:{em
   mid:{em:'🟡',name:'Μέτρια',bg:'#ffd60a',fg:'#2a2100'},tc:{em:'🔵',name:'Τείνουν κρύα',bg:'#4da3ff',fg:'#06203a'},cold:{em:'⚪',name:'Κρύα',bg:'#e8f4ff',fg:'#0b2a4a',sh:'inset 0 0 0 3px #4da3ff'}};
 /* χρώμα για «ανά φορές»: από 0 (κρύο) μέχρι 2e και πάνω (καυτό) */
 function grad(c){ if(c===0) return '#e8f4ff'; var t=Math.max(0,Math.min(1,c/(2*TH().e))); return 'hsl('+Math.round(210+150*t)+',78%,'+Math.round(62-12*t)+'%)'; }
-function catOf(c){ var t=TH();
+/* 9 κατηγορίες: επίπεδο (πόσες φορές) × τάση (πιο πρόσφατο μισό σε σχέση με το παλαιότερο) */
+var LV={h:{n:'Καυτά',e:'🔴',h:0},m:{n:'Μέτρια',e:'🟡',h:48},l:{n:'Κρύα',e:'🔵',h:210}}, TR={u:{n:'ανεβαίνουν',a:'↑',L:44},s:{n:'σταθερά',a:'→',L:56},d:{n:'πέφτουν',a:'↓',L:70}};
+function cat9(c,up){ var t=TH(), lv=c>=Math.ceil(1.2*t.e)?'h':c<=Math.floor(0.8*t.e)?'l':'m', tr=up>0?'u':up<0?'d':'s';
+  return {k:lv+tr,ord:{h:30,m:20,l:10}[lv]+{u:3,s:2,d:1}[tr],em:LV[lv].e+TR[tr].a,name:LV[lv].n+' · '+TR[tr].n,bg:'hsl('+LV[lv].h+',85%,'+TR[tr].L+'%)',fg:TR[tr].L>60||lv==='m'?'#1a1200':'#fff'}; }
+/* 7 κατηγορίες: πριν από πόσες κληρώσεις βγήκε τελευταία φορά (1 = στην αμέσως προηγούμενη) */
+var DL=[[1,1,'πριν 1 (στην αμέσως προηγούμενη)'],[2,2,'πριν 2'],[3,4,'πριν 3–4'],[5,7,'πριν 5–7'],[8,12,'πριν 8–12'],[13,20,'πριν 13–20'],[21,999,'πριν 21+']];
+function catD(dl){ var i; if(dl<0) return {k:'dn',ord:0,em:'',name:'καθόλου στις '+WN,bg:'#e8f4ff',fg:'#0b2a4a',sh:'inset 0 0 0 3px #4da3ff'};
+  for(i=0;i<DL.length;i++) if(dl>=DL[i][0]&&dl<=DL[i][1]) break; var t=i/(DL.length-1);
+  return {k:'d'+i,ord:DL.length-i,em:'',name:DL[i][2],bg:'hsl('+Math.round(360-150*t)%360+',78%,'+Math.round(50+8*t)+'%)',fg:'#fff'}; }
+function catOf(c,x){ var t=TH();
+  if(CM===9) return cat9(c,x.up); if(CM===7) return catD(x.dl);
   if(CM===0) return {k:'c'+c,ord:c,em:'',name:c+' φορές',bg:grad(c),fg:c===0?'#0b2a4a':'#fff',sh:c===0?'inset 0 0 0 3px #4da3ff':''};
   var k;
   if(CM===6) k=c>=t.vh?'vh':c>=t.hot?'hot':c>=t.th?'th':c>=t.mid?'mid':c<=t.cold?'cold':'tc';
@@ -213,6 +223,8 @@ function catOf(c){ var t=TH();
 }
 function dot(C){ return C.em?C.em:'<span class="cdot" style="background:'+C.bg+(C.sh?';box-shadow:'+C.sh:'')+'"></span>'; }
 function thrText(){ var t=TH();
+  if(CM===9) return 'καυτά '+Math.ceil(1.2*t.e)+'+ · κρύα έως '+Math.floor(0.8*t.e)+' φορές στις '+WN+' · ↑ βγήκε πιο πολύ στις '+Math.floor(WN/2)+' πιο πρόσφατες απ’ ό,τι στις '+Math.floor(WN/2)+' παλαιότερες, ↓ το αντίθετο, → ίσα';
+  if(CM===7) return 'πριν από πόσες κληρώσεις βγήκε τελευταία φορά (μέσα στις '+WN+')';
   if(CM===0) return 'κάθε πλήθος φορών έχει δικό του χρώμα (μέσος όρος '+(t.e%1?t.e.toFixed(1).replace('.',','):t.e)+' στις '+WN+')';
   if(CM===6) return '🟥 '+t.vh+'+ · 🔴 '+rng(t.hot,t.vh-1)+' · 🟠 '+rng(t.th,t.hot-1)+' · 🟡 '+rng(t.mid,t.th-1)+' · 🔵 '+rng(t.cold+1,t.mid-1)+' · ⚪ '+rng(0,t.cold)+' φορές στις '+WN;
   return '🔴 '+t.hot+'+ · 🟠 '+rng(t.th,t.hot-1)+' · 🔵 '+rng(t.cold+1,t.th-1)+' · ⚪ '+rng(0,t.cold)+' φορές στις '+WN; }
@@ -225,11 +237,11 @@ function render(){
   var b=D[BASE]; if(!valid(b)){ $('base').innerHTML='<h2>🎯 Κλήρωση βάσης #'+BASE+'</h2><div class="muted">Δεν βρέθηκε.</div>'; return; }
   var prev=[]; for(var i=1;i<=WN;i++) prev.push(D[BASE-i]);
   var cnt={}, col={}, W=b.winningNumbers.list.slice().sort(function(x,y){return x-y;}), G={}, CL=[];
-  W.forEach(function(n){ var c=0; prev.forEach(function(d){ if(valid(d)&&d.winningNumbers.list.indexOf(n)>=0) c++; }); cnt[n]=c; var C=catOf(c); col[n]=C;
+  W.forEach(function(n){ var c=0, rc=0, oc=0, dl=-1, hf=Math.floor(WN/2); prev.forEach(function(d,j){ if(valid(d)&&d.winningNumbers.list.indexOf(n)>=0){ c++; if(j<hf) rc++; else if(j>=WN-hf) oc++; if(dl<0) dl=j+1; } }); cnt[n]=c; var C=catOf(c,{up:rc-oc,dl:dl}); col[n]=C;
     if(!G[C.k]){ G[C.k]={C:C,n:[]}; CL.push(C.k); } G[C.k].n.push(n); });
   /* σειρά: από τα πιο καυτά στα πιο κρύα· στις σταθερές κατηγορίες δείχνει και τις άδειες */
-  if(CM!==0){ (CM===6?['vh','hot','th','mid','tc','cold']:['hot','th','tc','cold']).forEach(function(k){ if(!G[k]){ var o=C4[k]; G[k]={C:{k:k,ord:0,em:o.em,name:o.name,bg:o.bg,fg:o.fg},n:[]}; CL.push(k); } }); }
-  CL.sort(function(a,b2){ var A=G[a].C.ord, B=G[b2].C.ord; if(CM!==0){ var O={vh:6,hot:5,th:4,mid:3,tc:2,cold:1}; A=O[a]; B=O[b2]; } return B-A; });
+  if(CM===4||CM===6){ (CM===6?['vh','hot','th','mid','tc','cold']:['hot','th','tc','cold']).forEach(function(k){ if(!G[k]){ var o=C4[k]; G[k]={C:{k:k,ord:0,em:o.em,name:o.name,bg:o.bg,fg:o.fg},n:[]}; CL.push(k); } }); }
+  CL.sort(function(a,b2){ var A=G[a].C.ord, B=G[b2].C.ord; if(CM===4||CM===6){ var O={vh:6,hot:5,th:4,mid:3,tc:2,cold:1}; A=O[a]; B=O[b2]; } return B-A; });
   var miss=prev.filter(function(d){return !valid(d);}).length;
   $('nId').value=BASE; $('nDate').value=athDate(b.drawTime); $('nTime').value=hm(b.drawTime);
   var h='<h2>🎯 Κλήρωση βάσης #'+BASE+' · '+fday(b.drawTime)+' · '+hm(b.drawTime)+'</h2>';
@@ -252,9 +264,9 @@ function render(){
   function HL(a,n,r){ return n>0&&a>=2&&a/n>=(r||0.5); }
   if(OPT.sum&&PD.length){
     var hd='<tr><th></th>'+PD.map(function(x){ return '<th class="c">+'+x.k+'<br><small>'+hm(x.t)+'</small></th>'; }).join('')+'</tr>';
-    var rows=CL.filter(function(x){ return G[x].n.length; }).map(function(x){ var g=G[x], n=g.n.length; return '<tr><td title="'+g.C.name+'">'+dot(g.C)+(CM===0?' <small>'+g.C.name.split(' ')[0]+'×</small>':'')+' <small>('+n+')</small></td>'+PD.map(function(p){ return '<td class="c'+(HL(p.r[x],n)?' hl':'')+'"><b>'+p.r[x]+'</b>/'+n+'</td>'; }).join('')+'</tr>'; }).join('');
+    var rows=CL.filter(function(x){ return G[x].n.length; }).map(function(x){ var g=G[x], n=g.n.length; return '<tr><td title="'+g.C.name+'">'+dot(g.C)+(CM===0?' <small>'+g.C.name.split(' ')[0]+'×</small>':CM===7?' <small>'+(g.C.k==='dn'?'0×':(function(q){ return q[1]>99?q[0]+'+':q[0]===q[1]?String(q[0]):q[0]+'–'+q[1]; })(DL[+g.C.k.slice(1)]))+'</small>':'')+' <small>('+n+')</small></td>'+PD.map(function(p){ return '<td class="c'+(HL(p.r[x],n)?' hl':'')+'"><b>'+p.r[x]+'</b>/'+n+'</td>'; }).join('')+'</tr>'; }).join('');
     var all='<tr><td><b>Όλοι</b></td>'+PD.map(function(p){ return '<td class="c'+(HL(p.all,20,0.4)?' hl':'')+'"><b>'+p.all+'</b>/20</td>'; }).join('')+'</tr>';
-    var leg=CM===0?'Κάθε γραμμή = οι αριθμοί της βάσης που είχαν βγει τόσες φορές (π.χ. «5×») στις '+WN+' προηγούμενες':CL.filter(function(x){ return G[x].n.length; }).map(function(x){ return G[x].C.em+' '+G[x].C.name.toLowerCase(); }).join(' · ')+(WN<8?' · <b>με '+WN+' προηγούμενες δεν χωράνε όλες οι κατηγορίες — δοκίμασε 10 ή 20</b>':'');
+    var leg=CM===7?'Κάθε γραμμή = πριν από πόσες κληρώσεις είχε βγει τελευταία φορά ο αριθμός της βάσης («1» = στην αμέσως προηγούμενη)':CM===0?'Κάθε γραμμή = οι αριθμοί της βάσης που είχαν βγει τόσες φορές (π.χ. «5×») στις '+WN+' προηγούμενες':CL.filter(function(x){ return G[x].n.length; }).map(function(x){ return G[x].C.em+' '+G[x].C.name.toLowerCase(); }).join(' · ')+(WN<8?' · <b>με '+WN+' προηγούμενες δεν χωράνε όλες οι κατηγορίες — δοκίμασε 10 ή 20</b>':'');
     sumh='<div class="card" id="sumcard"><h2>📊 Πόσοι ξαναβγήκαν σε κάθε κλήρωση · βάση #'+BASE+' ('+hm(b.drawTime)+')</h2><div style="overflow-x:auto"><table class="sumt">'+hd+rows+all+'</table></div><div class="muted">Π.χ. «4/11» = από τους 11 αριθμούς αυτής της κατηγορίας στη βάση, ξαναβγήκαν 4 σε εκείνη την κλήρωση. Με την τύχη ξαναβγαίνει περίπου 1 στους 4 (5 από τους 20). '+leg+' · σε παρένθεση πόσους έχει η βάση.<br><span style="background:#2ecc40;color:#062b10;border-radius:5px;padding:0 5px;font-weight:700">πράσινο</span> = ξαναβγήκε τουλάχιστον το μισό (π.χ. 6/10, 3/6, 2/4) — στα «Όλοι» 8/20 και πάνω.</div></div>'; }
   $('sumc').innerHTML=sumh; if(lsGet('ep_c_sumcard')==='1'&&$('sumcard')) $('sumcard').classList.add('closed');
   $('next').innerHTML=out;
