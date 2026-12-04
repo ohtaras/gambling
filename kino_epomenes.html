@@ -125,7 +125,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
     <div class="row">
       <button id="nPrev">◀ Προηγ.</button>
       <button id="nNext">Επόμ. ▶</button>
-      <button id="nNow">⏱ Τελευταία</button>
+      <button id="nNow">⏱ Τελευταία − 5</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button id="dPrev">⏪ Μέρα πίσω</button>
@@ -142,7 +142,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   <div class="card" id="set">
     <h2>⚙️ Ρυθμίσεις</h2>
     <div class="row">
-      <label class="f">Επόμενες κληρώσεις<select id="NX"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+      <label class="f">Επόμενες κληρώσεις<select id="NX"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></label>
       <label class="f">Χρώματα με βάση τις προηγούμενες<select id="WN"><option value="10">10 κληρώσεις</option><option value="20">20 κληρώσεις</option></select></label>
     </div>
     <label class="tg"><span>⚪ Δείξε αχνά και τους υπόλοιπους αριθμούς που βγήκαν στις επόμενες</span><span class="sw"><input type="checkbox" id="tOther"><span></span></span></label>
@@ -153,11 +153,11 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
 
   <div class="card" id="how">
     <h2>❓ Πώς δουλεύει</h2>
-    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις <b>10</b> (ή 20) κληρώσεις πριν από αυτήν. Με 10 κληρώσεις: <b>🔴 καυτά</b> 4+ φορές, <b>🟠 τείνουν καυτά</b> 3, <b>🔵 τείνουν κρύα</b> 1–2, <b>⚪ κρύα</b> 0 (ο μέσος όρος είναι 2,5). Με 20: 8+, 6–7, 2–5, 0–1.<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
+    <div class="muted">Μετράει πόσες φορές βγήκε κάθε αριθμός της κλήρωσης βάσης στις <b>10</b> (ή 20) κληρώσεις πριν από αυτήν. Με 10 κληρώσεις: <b>🔴 καυτά</b> 4+ φορές, <b>🟠 τείνουν καυτά</b> 3, <b>🔵 τείνουν κρύα</b> 1–2, <b>⚪ κρύα</b> 0 (ο μέσος όρος είναι 2,5). Με 20: 8+, 6–7, 2–5, 0–1.<br>Στις επόμενες κληρώσεις κάθε αριθμός της βάσης που ξαναβγαίνει κρατάει το χρώμα του. Όσες δεν έχουν γίνει ακόμα φαίνονται με την ώρα τους και γεμίζουν μόνες τους.<br><b>Ξεκινάει</b> με βάση την κλήρωση <b>5 πριν από την τελευταία</b> (γενικά: τελευταία μείον όσες επόμενες έχεις διαλέξει), ώστε να φαίνονται οι 5 επόμενες ως την τελευταία που έγινε. Όσο μένεις εκεί (⏱), η βάση προχωράει μόνη της με κάθε νέα κλήρωση.<br>Πάτα τον τίτλο κάθε μπλοκ για να το κρύψεις ή να το ανοίξεις.</div>
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v111 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v112 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -167,8 +167,8 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 var API='https://api.opap.gr/draws/v3.0/1100';
 var OPT={other:true,sum:true,auto:true,fbar:true};
 Object.keys(OPT).forEach(function(k){var v=lsGet('ep_'+k); if(v!==null) OPT[k]=v==='1';});
-var NX=+(lsGet('ep_nx')||4), WN=+(lsGet('ep_wn')||10);
-var D={}, ACTIVE=null, LATEST=0, BASE=null;
+var NX=+(lsGet('ep_nx5')||5), WN=+(lsGet('ep_wn')||10);
+var D={}, ACTIVE=null, LATEST=0, BASE=null, FOLLOW=true;
 function hm(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms));}
 function athDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));}
 function fday(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',weekday:'short',day:'numeric',month:'numeric'}).format(new Date(ms));}
@@ -219,12 +219,13 @@ function render(){
   $('next').innerHTML=out;
   ['next'].forEach(function(){});
   $('nNext').disabled=$('fNext').disabled=BASE>=LATEST;
+  $('nNow').textContent='⏱ Τελευταία − '+NX;
   $('fInfo').innerHTML='<b>#'+BASE+'</b> · '+hm(b.drawTime)+'<br><span class="muted">'+fday(b.drawTime)+'</span>';
   $('fbar').style.display=OPT.fbar?'flex':'none'; document.body.classList.toggle('hasbar',OPT.fbar);
   $('st').textContent='Τελευταία κλήρωση #'+LATEST+(D[LATEST]?' στις '+hm(D[LATEST].drawTime):'')+(ACTIVE?' · επόμενη στις '+hm(ACTIVE.drawTime):'');
   restoreClosed();
 }
-function go(id){ id=Math.min(id,LATEST); BASE=id; lsSet('ep_base',String(id)); $('dot').classList.add('busy');
+function go(id){ id=Math.min(id,LATEST); BASE=id; FOLLOW=(id===LATEST-NX); lsSet('ep_base',String(id)); $('dot').classList.add('busy');
   var ids=[]; for(var i=-WN;i<=NX;i++) if(id+i<=LATEST) ids.push(id+i);
   return many(ids).then(function(){ $('dot').classList.remove('busy'); render(); }); }
 function toTop(){ var r=$('base').getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.5) $('base').scrollIntoView({behavior:'smooth'}); }
@@ -235,7 +236,7 @@ function byDayTime(ad,tm){ return day(addDays(ad,-1)).then(function(){ return da
 function dayStep(k){ var b=D[BASE]; if(!b) return Promise.resolve(); var ad=addDays(athDate(b.drawTime),k); if(ad>athDate(Date.now())) return Promise.resolve();
   return byDayTime(ad,hm(b.drawTime)).then(function(id){ if(id) return go(id); }); }
 $('nPrev').onclick=function(){ go(BASE-1); }; $('nNext').onclick=function(){ go(BASE+1); };
-$('nNow').onclick=$('fNow').onclick=function(){ go(LATEST).then(toTop); };
+$('nNow').onclick=$('fNow').onclick=function(){ go(LATEST-NX).then(toTop); };
 $('fPrev').onclick=function(){ go(BASE-1).then(toTop); }; $('fNext').onclick=function(){ go(BASE+1).then(toTop); };
 $('dPrev').onclick=function(){ dayStep(-1); }; $('dNext').onclick=function(){ dayStep(1); };
 $('fdPrev').onclick=function(){ dayStep(-1).then(toTop); }; $('fdNext').onclick=function(){ dayStep(1).then(toTop); };
@@ -244,7 +245,7 @@ $('nGo').onclick=function(){ var v=+$('nId').value; if(v) go(v); };
 function dt(){ var ad=$('nDate').value; if(!ad) return; byDayTime(ad,$('nTime').value).then(function(id){ if(id) go(id); }); }
 $('nDate').onchange=dt; $('nTime').onchange=dt;
 $('NX').value=String(NX); $('WN').value=String(WN);
-$('NX').onchange=function(){ NX=+this.value; lsSet('ep_nx',NX); go(BASE); };
+$('NX').onchange=function(){ NX=+this.value; lsSet('ep_nx5',NX); go(FOLLOW?LATEST-NX:BASE); };
 $('WN').onchange=function(){ WN=+this.value; lsSet('ep_wn',WN); go(BASE); };
 [['tOther','other'],['tSum','sum'],['tAuto','auto'],['tFbar','fbar']].forEach(function(a){ var c=$(a[0]); c.checked=OPT[a[1]];
   c.addEventListener('change',function(){ OPT[a[1]]=c.checked; lsSet('ep_'+a[1],c.checked?'1':'0'); if(a[1]==='auto') schedule(); else render(); }); });
@@ -253,10 +254,10 @@ function restoreClosed(){ ['base','nav','set','how'].forEach(function(id){ if(ls
 document.addEventListener('click',function(e){ var h=e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; c.classList.toggle('closed'); if(c.id) lsSet('ep_c_'+c.id,c.classList.contains('closed')?'1':'0'); });
 var tm=null;
 function schedule(){ clearTimeout(tm); if(!OPT.auto) return; var t=ACTIVE?ACTIVE.drawTime:Date.now()+300000;
-  tm=setTimeout(function poll(){ var before=LATEST; head().then(function(){ if(LATEST>before){ var ids=[]; for(var i=before+1;i<=LATEST;i++) ids.push(i); return many(ids).then(function(){ render(); schedule(); }); } tm=setTimeout(poll,10000); }).catch(function(){ tm=setTimeout(poll,15000); }); }, Math.max(8000,t-Date.now()+15000)); }
+  tm=setTimeout(function poll(){ var before=LATEST; head().then(function(){ if(LATEST>before){ var ids=[]; for(var i=before+1;i<=LATEST;i++) ids.push(i); return many(ids).then(function(){ if(FOLLOW) return go(LATEST-NX).then(schedule); render(); schedule(); }); } tm=setTimeout(poll,10000); }).catch(function(){ tm=setTimeout(poll,15000); }); }, Math.max(8000,t-Date.now()+15000)); }
 $('nDate').max=athDate(Date.now());
 var q=+(new URLSearchParams(location.search).get('id')||0);
-head().then(function(){ var b=q||+(lsGet('ep_base')||0)||LATEST; return go(b); }).then(schedule).catch(function(){ $('st').textContent='Σφάλμα σύνδεσης'; });
+head().then(function(){ return go(q||(LATEST-NX)); }).then(schedule).catch(function(){ $('st').textContent='Σφάλμα σύνδεσης'; });
 })();
 </script>
 </body>
