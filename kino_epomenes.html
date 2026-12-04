@@ -164,7 +164,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v116 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v117 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -223,9 +223,9 @@ function render(){
   /* έντονο: ξαναβγήκε τουλάχιστον το μισό του χρώματος (και 2+ αριθμοί) — η τύχη δίνει περίπου το 1/4 */
   function HL(a,n,r){ return n>0&&a>=2&&a/n>=(r||0.5); }
   if(OPT.sum&&PD.length){ var gs={hot:groups.hot.length,th:groups.th.length,tc:groups.tc.length,cold:groups.cold.length};
-    var hd='<tr><th></th>'+PD.map(function(x){ return '<th class="c">+'+x.k+'<br><small>'+hm(x.t)+'</small></th>'; }).join('')+'<th class="c">Σύνολο</th></tr>';
-    var rows=['hot','th','tc','cold'].map(function(x){ var t=0; return '<tr><td title="'+NAMES[x]+'">'+NAMES[x].split(' ')[0]+' <small>'+gs[x]+'</small></td>'+PD.map(function(p){ t+=p.r[x]; return '<td class="c'+(HL(p.r[x],gs[x])?' hl':'')+'"><b>'+p.r[x]+'</b>/'+gs[x]+'</td>'; }).join('')+'<td class="c'+(HL(t,gs[x]*PD.length,0.4)?' hl':'')+'"><b>'+t+'</b>/'+(gs[x]*PD.length)+'</td></tr>'; }).join('');
-    var T=0; var all='<tr><td><b>Όλοι</b></td>'+PD.map(function(p){ T+=p.all; return '<td class="c'+(HL(p.all,20,0.4)?' hl':'')+'"><b>'+p.all+'</b>/20</td>'; }).join('')+'<td class="c'+(HL(T,20*PD.length,0.35)?' hl':'')+'"><b>'+T+'</b>/'+(20*PD.length)+'</td></tr>';
+    var hd='<tr><th></th>'+PD.map(function(x){ return '<th class="c">+'+x.k+'<br><small>'+hm(x.t)+'</small></th>'; }).join('')+'</tr>';
+    var rows=['hot','th','tc','cold'].map(function(x){ var t=0; return '<tr><td title="'+NAMES[x]+'">'+NAMES[x].split(' ')[0]+' <small>'+gs[x]+'</small></td>'+PD.map(function(p){ t+=p.r[x]; return '<td class="c'+(HL(p.r[x],gs[x])?' hl':'')+'"><b>'+p.r[x]+'</b>/'+gs[x]+'</td>'; }).join('')+'</tr>'; }).join('');
+    var T=0; var all='<tr><td><b>Όλοι</b></td>'+PD.map(function(p){ T+=p.all; return '<td class="c'+(HL(p.all,20,0.4)?' hl':'')+'"><b>'+p.all+'</b>/20</td>'; }).join('')+'</tr>';
     sumh='<div class="card" id="sumcard"><h2>📊 Πόσοι ξαναβγήκαν σε κάθε κλήρωση · βάση #'+BASE+' ('+hm(b.drawTime)+')</h2><div style="overflow-x:auto"><table class="sumt">'+hd+rows+all+'</table></div><div class="muted">Π.χ. «4/11» = από τους 11 αριθμούς αυτού του χρώματος στη βάση, ξαναβγήκαν 4 σε εκείνη την κλήρωση. Με την τύχη ξαναβγαίνει περίπου 1 στους 4 (5 από τους 20). 🔴 καυτά · 🟠 τείνουν καυτά · 🔵 τείνουν κρύα · ⚪ κρύα · δίπλα πόσα έχει η βάση.<br><span style="background:#2ecc40;color:#062b10;border-radius:5px;padding:0 5px;font-weight:700">πράσινο</span> = ξαναβγήκε τουλάχιστον το μισό (π.χ. 6/10, 3/6, 2/4) — στα «Όλοι» 8/20 και πάνω.</div></div>'; }
   $('sumc').innerHTML=sumh; if(lsGet('ep_c_sumcard')==='1'&&$('sumcard')) $('sumcard').classList.add('closed');
   $('next').innerHTML=out;
