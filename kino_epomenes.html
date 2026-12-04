@@ -117,6 +117,8 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   <header><img src="img/allwyn.png" alt=""><h1>🎨 Τι ακολούθησε</h1></header>
   <p class="lead">Διάλεξε μια κλήρωση: οι αριθμοί της παίρνουν χρώμα ανάλογα με το πόσες φορές βγήκαν στις προηγούμενες κληρώσεις — <b>καυτά, τείνουν καυτά, τείνουν κρύα, κρύα</b>. Από κάτω οι <b>επόμενες κληρώσεις</b>, όπου χρωματίζονται <b>μόνο</b> οι αριθμοί της κλήρωσης βάσης που ξαναβγήκαν.</p>
 
+  <div id="sumc"></div>
+
   <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση…</span></div></div>
 
   <div class="card" id="base"><h2>🎯 Κλήρωση βάσης</h2><div class="muted">Φόρτωση…</div></div>
@@ -159,7 +161,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v113 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v114 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -213,11 +215,13 @@ function render(){
     out+='<div class="card nx"><h2>➡️ +'+k+' · #'+id+' · '+hm(d.drawTime)+(id===LATEST?' · τελευταία':'')+'</h2>'+board(c2,OPT.other?oth:null,null)+
       '<div class="muted">Ξαναβγήκαν <b>'+nrep+'</b> από τους 20 της βάσης'+(nrep?': '+['hot','th','tc','cold'].filter(function(x){return rep[x].length;}).map(function(x){ return NAMES[x].split(' ')[0]+' <b class="nums">'+rep[x].sort(function(a,b){return a-b;}).join(' ')+'</b>'; }).join(' · '):'')+'</div></div>';
   }
+  var sumh='';
   if(OPT.sum&&PD.length){ var gs={hot:groups.hot.length,th:groups.th.length,tc:groups.tc.length,cold:groups.cold.length};
     var hd='<tr><th></th>'+PD.map(function(x){ return '<th class="c">+'+x.k+'<br><small>'+hm(x.t)+'</small></th>'; }).join('')+'<th class="c">Σύνολο</th></tr>';
     var rows=['hot','th','tc','cold'].map(function(x){ var t=0; return '<tr><td title="'+NAMES[x]+'">'+NAMES[x].split(' ')[0]+' <small>'+gs[x]+'</small></td>'+PD.map(function(p){ t+=p.r[x]; return '<td class="c"><b>'+p.r[x]+'</b>/'+gs[x]+'</td>'; }).join('')+'<td class="c"><b>'+t+'</b>/'+(gs[x]*PD.length)+'</td></tr>'; }).join('');
     var T=0; var all='<tr><td><b>Όλοι</b></td>'+PD.map(function(p){ T+=p.all; return '<td class="c"><b>'+p.all+'</b>/20</td>'; }).join('')+'<td class="c"><b>'+T+'</b>/'+(20*PD.length)+'</td></tr>';
-    out+='<div class="card"><h2>📊 Πόσοι ξαναβγήκαν σε κάθε κλήρωση</h2><div style="overflow-x:auto"><table class="sumt">'+hd+rows+all+'</table></div><div class="muted">Π.χ. «4/11» = από τους 11 αριθμούς αυτού του χρώματος στη βάση, ξαναβγήκαν 4 σε εκείνη την κλήρωση. Με την τύχη ξαναβγαίνει περίπου 1 στους 4 (5 από τους 20). 🔴 καυτά · 🟠 τείνουν καυτά · 🔵 τείνουν κρύα · ⚪ κρύα · δίπλα πόσα έχει η βάση.</div></div>'; }
+    sumh='<div class="card" id="sumcard"><h2>📊 Πόσοι ξαναβγήκαν σε κάθε κλήρωση · βάση #'+BASE+' ('+hm(b.drawTime)+')</h2><div style="overflow-x:auto"><table class="sumt">'+hd+rows+all+'</table></div><div class="muted">Π.χ. «4/11» = από τους 11 αριθμούς αυτού του χρώματος στη βάση, ξαναβγήκαν 4 σε εκείνη την κλήρωση. Με την τύχη ξαναβγαίνει περίπου 1 στους 4 (5 από τους 20). 🔴 καυτά · 🟠 τείνουν καυτά · 🔵 τείνουν κρύα · ⚪ κρύα · δίπλα πόσα έχει η βάση.</div></div>'; }
+  $('sumc').innerHTML=sumh; if(lsGet('ep_c_sumcard')==='1'&&$('sumcard')) $('sumcard').classList.add('closed');
   $('next').innerHTML=out;
   ['next'].forEach(function(){});
   $('nNext').disabled=$('fNext').disabled=BASE>=LATEST;
