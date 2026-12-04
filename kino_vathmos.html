@@ -179,7 +179,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v127 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v128 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 (function(){
@@ -259,6 +259,8 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   if(!h){ $('view').innerHTML=hh+'<div class="muted">Λείπουν οι προηγούμενες κληρώσεις.</div>'; return; }
   var p=top9(h,W,ALPHA,bonus(id)).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null;
   hh+=board(p,dr)+'<div class="big nums">'+p.join(' ')+'</div>';
+  var bo=bonus(id), got=[]; for(var n=1;n<=80;n++) if(bo[n]) got.push('<b>'+n+'</b> <small>('+gkey(id,n).split(':').slice(1).map(function(x){ return x==='999'?'—':x; }).join('·')+')</small>');
+  hh+='<div class="muted" style="margin-top:4px">Σε αυτή την κλήρωση πήραν <b>+100</b> (μαθημένη κατάσταση): '+(got.length?got.join(' · '):'κανένας')+'. Οι υπόλοιποι της πρόβλεψης μπήκαν με τα βάρη και τη θερμοκρασία.</div>';
   hh+=dr?'<div style="margin-top:4px">Βγήκαν <b>'+c+'/'+K+'</b>'+(PAY[c]?' · κέρδος <b style="color:var(--grn)">'+eur(PAY[c])+'</b>':'')+'</div>':'<div class="muted" style="color:var(--gold)">Δεν έχει γίνει ακόμα· η πρόβλεψη για αυτή την κλήρωση.</div>';
   $('view').innerHTML=hh; $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function renderList(){ var sp=splitDay(), f=mins(FROM), t=mins(TO), rows=sp.all.slice().reverse().map(function(id){ var d=D[id], h=heat(id); if(!h) return '';
