@@ -106,6 +106,9 @@ footer a{color:inherit}
 .grid i.k-tc{background:#4da3ff;color:#06203a}
 .grid i.k-cold{background:#e8f4ff;color:#0b2a4a;box-shadow:inset 0 0 0 3px #4da3ff}
 .cdot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.tune td,.tune th{padding:5px 4px;font-size:13px;white-space:nowrap}
+.tune .hv{color:#2ecc40;font-weight:800} .tune .lt{color:#ff8a8a;font-weight:800}
+.tune input[type=time]{width:110px}
 .sumt td.hl{background:#2ecc40;color:#062b10;border-radius:8px;box-shadow:0 0 0 2px #b8ffbf inset}
 .sumt td.hl b{color:#03200b}
 .sumt td,.sumt th{padding:5px 3px;font-size:13px;white-space:nowrap}
@@ -121,6 +124,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   <p class="lead">Διάλεξε μια κλήρωση: οι αριθμοί της παίρνουν χρώμα ανάλογα με το πόσες φορές βγήκαν στις προηγούμενες κληρώσεις — <b>καυτά, τείνουν καυτά, τείνουν κρύα, κρύα</b>. Από κάτω οι <b>επόμενες κληρώσεις</b>, όπου χρωματίζονται <b>μόνο</b> οι αριθμοί της κλήρωσης βάσης που ξαναβγήκαν.</p>
 
   <div id="sumc"></div>
+  <div id="tunec"></div>
 
   <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση…</span></div></div>
 
@@ -165,6 +169,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
     <label class="tg"><span>📊 Σύνοψη: πόσοι ξαναβγήκαν ανά χρώμα</span><span class="sw"><input type="checkbox" id="tSum"><span></span></span></label>
     <label class="tg"><span>🔄 Αυτόματα όταν βγαίνει νέα κλήρωση</span><span class="sw"><input type="checkbox" id="tAuto"><span></span></span></label>
     <label class="tg"><span>🗂️ Στην πλοήγηση κρύβονται όλα εκτός από τον πίνακα «Πόσοι ξαναβγήκαν»</span><span class="sw"><input type="checkbox" id="tCompact"><span></span></span></label>
+    <label class="tg"><span>🎚️ Κούρδισμα: βάρη κατηγοριών και έλεγχος στην υπόλοιπη μέρα</span><span class="sw"><input type="checkbox" id="tTune"><span></span></span></label>
     <label class="tg"><span>📌 Αιωρούμενα κουμπιά πλοήγησης</span><span class="sw"><input type="checkbox" id="tFbar"><span></span></span></label>
   </div>
 
@@ -174,7 +179,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v122 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v123 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
 <script>
 (function(){
@@ -182,7 +187,7 @@ var $=function(i){return document.getElementById(i);};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 var API='https://api.opap.gr/draws/v3.0/1100';
-var OPT={other:true,sum:true,auto:true,fbar:true,compact:true};
+var OPT={other:true,sum:true,auto:true,fbar:true,compact:true,tune:true};
 var COMPACT=false;
 Object.keys(OPT).forEach(function(k){var v=lsGet('ep_'+k); if(v!==null) OPT[k]=v==='1';});
 var NX=+(lsGet('ep_nx5')||5), WN=+(lsGet('ep_wn')||10);
@@ -304,8 +309,51 @@ function render(){
   $('fInfo').innerHTML='<b>#'+BASE+'</b> · '+hm(b.drawTime)+'<br><span class="muted">'+fday(b.drawTime)+'</span>';
   $('fbar').style.display=OPT.fbar?'flex':'none'; document.body.classList.toggle('hasbar',OPT.fbar);
   $('st').textContent='Τελευταία κλήρωση #'+LATEST+(D[LATEST]?' στις '+hm(D[LATEST].drawTime):'')+(ACTIVE?' · επόμενη στις '+hm(ACTIVE.drawTime):'');
-  restoreClosed();
+  restoreClosed(); tune();
 }
+/* ---------- 🎚️ Κούρδισμα: στο διάστημα που ορίζεις μετράει για κάθε κατηγορία πόσοι ξαναβγήκαν στις επόμενες NX (βάρος = ποσοστό ÷ 25%, όσο δίνει η τύχη)·
+   μετά παρακολουθεί αν τα «βαριά» συνεχίζουν στην υπόλοιπη μέρα ---------- */
+var TF=lsGet('ep_tf')||'00:00', TT=lsGet('ep_tt')||'10:00', TKEY='', TDAYS={};
+function catMap(id){ var b=D[id]; if(!valid(b)) return null; var prev=[]; for(var i=1;i<=WN;i++){ if(!valid(D[id-i])) return null; prev.push(D[id-i]); }
+  var col={}, W=b.winningNumbers.list.slice().sort(function(x,y){return x-y;});
+  W.forEach(function(n){ var c=0, rc=0, oc=0, dl=-1, hf=Math.floor(WN/2), st=0, brk=false;
+    prev.forEach(function(d,j){ var h=d.winningNumbers.list.indexOf(n)>=0; if(h){ c++; if(j<hf) rc++; else if(j>=WN-hf) oc++; if(dl<0) dl=j+1; } if(!brk){ if(h) st++; else brk=true; } });
+    var r0=Math.floor((n-1)/10), c0=(n-1)%10, nb=0; W.forEach(function(m){ if(m!==n&&Math.abs(Math.floor((m-1)/10)-r0)<=1&&Math.abs((m-1)%10-c0)<=1) nb++; });
+    col[n]=catOf(c,{up:rc-oc,dl:dl,n:n,nb:nb,st:st,pos:b.winningNumbers.list.indexOf(n)}); });
+  return col; }
+function mins(t){ var p=String(t||'0:0').split(':'); return (+p[0])*60+(+p[1]); }
+function tuneAgg(ids){ var A={}, nb=0;
+  ids.forEach(function(id){ var col=catMap(id); if(!col) return; var nx=[]; for(var k=1;k<=NX;k++){ if(!valid(D[id+k])) return; nx.push(D[id+k].winningNumbers.list); } nb++;
+    Object.keys(col).forEach(function(n){ var C=col[n], a=A[C.k]||(A[C.k]={C:C,num:0,hit:0}); a.num+=NX; nx.forEach(function(L){ if(L.indexOf(+n)>=0) a.hit++; }); }); });
+  return {A:A,nb:nb}; }
+function pc(x){ return (x*100).toFixed(1).replace('.',',')+'%'; }
+function tune(){ var el=$('tunec'); if(!OPT.tune){ el.innerHTML=''; TKEY=''; return; } var b=D[BASE]; if(!valid(b)) return;
+  var ad=athDate(b.drawTime), key=[ad,TF,TT,CM,WN,NX,LATEST].join('|'); if(key===TKEY) return; TKEY=key;
+  var need=[addDays(ad,-1),ad].filter(function(u){ return !TDAYS[u]; });
+  if(need.length){ el.innerHTML='<div class="card" id="tunecard"><h2>🎚️ Κούρδισμα · '+fday(b.drawTime)+'</h2><div class="muted">⏳ Φόρτωση της ημέρας…</div></div>';
+    Promise.all(need.map(function(u){ TDAYS[u]=1; return day(u); })).then(function(){ TKEY=''; tune(); }); return; }
+  var ids=Object.keys(D).map(Number).filter(function(id){ return valid(D[id])&&athDate(D[id].drawTime)===ad; }).sort(function(x,y){return x-y;});
+  var f=mins(TF), t=mins(TT), inW=[], rest=[];
+  ids.forEach(function(id){ var m=mins(hm(D[id].drawTime)); if(m>=f&&m<t) inW.push(id); else if(m>=t) rest.push(id); });
+  var T1=tuneAgg(inW), T2=tuneAgg(rest), keys=Object.keys(T1.A).concat(Object.keys(T2.A).filter(function(k){ return !T1.A[k]; }));
+  keys.sort(function(a,c){ var A=T1.A[a], B=T1.A[c]; var wa=A&&A.num?A.hit/A.num:-1, wb=B&&B.num?B.hit/B.num:-1; return wb-wa; });
+  var heavy=keys.filter(function(k){ var a=T1.A[k]; return a&&a.num>=40&&a.hit/a.num>0.25; });
+  var h='<div class="card" id="tunecard"><h2>🎚️ Κούρδισμα · '+fday(b.drawTime)+'</h2>';
+  h+='<div class="row"><label class="f">Κούρδισμα από<input type="time" id="tTF" step="300" value="'+TF+'"></label><label class="f">έως<input type="time" id="tTT" step="300" value="'+TT+'"></label></div>';
+  h+='<div class="muted">Για κάθε κλήρωση βάσης στο διάστημα '+TF+'–'+TT+' ('+T1.nb+' κληρώσεις) μετράει πόσοι αριθμοί κάθε κατηγορίας ξαναβγήκαν στις '+NX+' επόμενες. Η τύχη δίνει <b>25%</b>· <b>βάρος</b> = ποσοστό ÷ 25% (π.χ. ×1,20 = 20% πάνω από την τύχη). Δεξιά: οι ίδιες κατηγορίες στην <b>υπόλοιπη μέρα</b> μετά τις '+TT+' ('+T2.nb+' κληρώσεις μέχρι τώρα, ζωντανά).</div>';
+  h+='<div style="overflow-x:auto"><table class="tune"><tr><th>Κατηγορία</th><th class="c">Κούρδισμα</th><th class="c">Βάρος</th><th class="c">Υπόλοιπη μέρα</th><th class="c">Βάρος</th><th class="c">Συνέχισε;</th></tr>';
+  keys.forEach(function(k){ var a=T1.A[k], r=T2.A[k], C=(a||r).C;
+    var w1=a&&a.num?a.hit/a.num:null, w2=r&&r.num?r.hit/r.num:null, sd1=a&&a.num?Math.sqrt(0.1875/a.num):0;
+    var sig=w1!==null&&a.num>=40&&Math.abs(w1-0.25)>2*sd1, hv=heavy.indexOf(k)>=0;
+    var cont=!hv||w2===null||r.num<20?'':(w2>0.25?'<b class="hv">✓ ναι</b>':'<b class="lt">✗ όχι</b>');
+    h+='<tr><td>'+dot(C)+' '+(C.s||C.name)+'</td><td class="c">'+(a?a.hit+'/'+a.num:'—')+'<br><small>'+(w1!==null?pc(w1):'')+'</small></td><td class="c '+(w1===null?'':w1>0.25?'hv':'lt')+'">'+(w1!==null?'×'+(w1/0.25).toFixed(2).replace('.',','):'—')+(sig?' ★':'')+'</td>'+
+      '<td class="c">'+(r?r.hit+'/'+r.num:'—')+'<br><small>'+(w2!==null?pc(w2):'')+'</small></td><td class="c '+(w2===null?'':w2>0.25?'hv':'lt')+'">'+(w2!==null?'×'+(w2/0.25).toFixed(2).replace('.',','):'—')+'</td><td class="c">'+cont+'</td></tr>'; });
+  h+='</table></div>';
+  var okc=heavy.filter(function(k){ var r=T2.A[k]; return r&&r.num>=20&&r.hit/r.num>0.25; }).length, chk=heavy.filter(function(k){ var r=T2.A[k]; return r&&r.num>=20; }).length;
+  h+='<div class="muted" style="margin-top:6px"><b>Βαριές</b> (βάρος πάνω από ×1 στο κούρδισμα): '+(heavy.length?heavy.map(function(k){ return dot(T1.A[k].C)+' '+(T1.A[k].C.s||T1.A[k].C.name); }).join(' · '):'καμία')+(chk?' · στην υπόλοιπη μέρα συνέχισαν βαριές <b>'+okc+' από '+chk+'</b>':T2.nb?'':' · η υπόλοιπη μέρα δεν έχει ξεκινήσει ακόμα')+'.<br>★ = η διαφορά από την τύχη είναι μεγαλύτερη από όσο εξηγείται συνήθως από σύμπτωση (πάνω από 2 τυπικές αποκλίσεις). Αν μια βαριά κατηγορία είναι πραγματικά βαριά, θα πρέπει να μένει πράσινη και στην υπόλοιπη μέρα.</div></div>';
+  el.innerHTML=h; if(lsGet('ep_c_tunecard')==='1') $('tunecard').classList.add('closed');
+  $('tTF').onchange=function(){ TF=this.value||'00:00'; lsSet('ep_tf',TF); TKEY=''; tune(); };
+  $('tTT').onchange=function(){ TT=this.value||'10:00'; lsSet('ep_tt',TT); TKEY=''; tune(); }; }
 function go(id){ id=Math.min(id,LATEST); BASE=id; FOLLOW=(id===LATEST-NX); lsSet('ep_base',String(id)); $('dot').classList.add('busy');
   var ids=[]; for(var i=-WN;i<=NX;i++) if(id+i<=LATEST) ids.push(id+i);
   return many(ids).then(function(){ $('dot').classList.remove('busy'); render(); }); }
@@ -332,7 +380,7 @@ $('CM').value=String(CM); $('CM').onchange=function(){ CM=+this.value; lsSet('ep
 $('NX').value=String(NX); $('WN').value=String(WN);
 $('NX').onchange=function(){ NX=+this.value; lsSet('ep_nx5',NX); go(FOLLOW?LATEST-NX:BASE); };
 $('WN').onchange=function(){ WN=+this.value; lsSet('ep_wn',WN); go(BASE); };
-[['tOther','other'],['tSum','sum'],['tAuto','auto'],['tFbar','fbar'],['tCompact','compact']].forEach(function(a){ var c=$(a[0]); c.checked=OPT[a[1]];
+[['tOther','other'],['tSum','sum'],['tAuto','auto'],['tFbar','fbar'],['tCompact','compact'],['tTune','tune']].forEach(function(a){ var c=$(a[0]); c.checked=OPT[a[1]];
   c.addEventListener('change',function(){ OPT[a[1]]=c.checked; lsSet('ep_'+a[1],c.checked?'1':'0'); if(a[1]==='auto') schedule(); else render(); }); });
 /* εμφάνιση / απόκρυψη μπλοκ */
 function restoreClosed(){ ['base','nav','set','how'].forEach(function(id){ if(lsGet('ep_c_'+id)==='1') $(id).classList.add('closed'); }); }
