@@ -178,6 +178,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <h2>🎛️ Βάρη αριθμών</h2>
     <div class="row"><label class="f">🌡️ Θερμοκρασία (βάρος για κάθε φορά που βγήκε)<input type="number" id="vAlpha" step="0.5" style="width:110px"></label>
       <label class="f">🔙 Στις πόσες προηγούμενες κληρώσεις<input type="number" id="vHN" min="1" max="200" step="1" style="width:110px"></label></div>
+    <div class="row" style="margin-top:6px"><button id="vGrid">🔍 Βρες τον καλύτερο συνδυασμό θερμοκρασίας και προηγούμενων</button></div>
+    <div class="muted" id="gridInfo" style="margin-top:4px"></div>
     <label class="tg"><span>🌡️ Καμπύλη αντί για θερμοκρασία: δικό του βάρος για κάθε πλήθος εμφανίσεων (0, 1, 2, …)</span><span class="sw"><input type="checkbox" id="vCurve"><span></span></span></label>
     <div id="curveBox" style="display:none"></div>
     <div class="muted" id="wnote" style="margin:6px 0"></div>
@@ -194,7 +196,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v145 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v146 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -400,6 +402,28 @@ function renderF(){ var box=$('curveBox'); if(!CURVE){ box.style.display='none';
       '<td class="c"><small>'+(hs[i]!==undefined?hs[i].toFixed(2).replace('.',',')+'%':'—')+'</small></td></tr>'; }
   h+='</table><div class="muted" style="margin-top:4px">* Σε όλο το ιστορικό (650.000 κληρώσεις): πόσο συχνά βγήκε ένας αριθμός στην επόμενη κλήρωση, ανάλογα με το πόσες φορές είχε βγει στις '+hk+' προηγούμενες. Η τύχη δίνει 25%.</div>';
   box.innerHTML=h; }
+/* ---------- 🔍 αναζήτηση: όλοι οι συνδυασμοί θερμοκρασίας (−3 … 6) × προηγούμενων κληρώσεων (1 … 30, 40, 50)
+   με τα σημερινά βάρη, για τον στόχο, στις κληρώσεις βαθμονόμησης ---------- */
+function gridSearch(){ if(isR()){ $('gridInfo').innerHTML='Στις λειτουργίες 🔁 και 📅 τα βάρη ξαναβγαίνουν για κάθε κλήρωση· η αναζήτηση γίνεται στις λειτουργίες ⚖️, 🧠 και 🗓️.'; return; }
+  var sp=splitDay(), ids=sp.A.filter(function(id){ return valid(D[id]); }); if(!ids.length){ $('gridInfo').innerHTML='Δεν υπάρχουν κληρώσεις βαθμονόμησης.'; return; }
+  var NS=[]; for(var q=1;q<=30;q++) NS.push(q); NS.push(40,50); var AS=[]; for(var a=-3;a<=6.001;a+=0.25) AS.push(Math.round(a*100)/100); if(CURVE) AS=[ALPHA];
+  var MAXN=50, rows=ids.map(function(id){ var z=zset(id), cum=[], h=new Array(81).fill(0), ok=true;
+    for(var i=1;i<=MAXN;i++){ var zz=zset(id-i); if(zz) for(var n=1;n<=80;n++) if(zz[n]) h[n]++; cum[i]=h.slice(); } return {z:z,cum:cum,id:id}; });
+  var res=[], wv=W, bo=null, k=0, tot=NS.length*AS.length;
+  $('vGrid').disabled=true;
+  function evalC(N,al){ var t=0, win=0, full=0; for(var r=0;r<rows.length;r++){ var R=rows[r], b=MEMO()?bonus(R.id):null, p=top9(R.cum[N],wv,al,b), c=0; for(var i=0;i<K;i++) if(R.z[p[i]]) c++; t+=c; win+=PAY[c]||0; if(c===K) full++; }
+    return {N:N,al:al,t:t,win:win,full:full,sc:GOAL==='full'||GOAL==='memo'?full*1e9+t*1000+Math.round(win):GOAL==='win'?Math.round(win*100)*1000+t:t*1e6+Math.round(win*100)}; }
+  var ni=0, ai=0;
+  function chunk(){ var t0=Date.now(); while(ni<NS.length&&Date.now()-t0<40){ res.push(evalC(NS[ni],AS[ai])); k++; ai++; if(ai>=AS.length){ ai=0; ni++; } }
+    $('gridInfo').innerHTML='🔍 Δοκιμή συνδυασμών… '+Math.round(100*k/tot)+'%';
+    if(ni<NS.length){ setTimeout(chunk,0); return; }
+    res.sort(function(x,y){ return y.sc-x.sc||Math.abs(x.al-ALPHA)-Math.abs(y.al-ALPHA); });
+    var old={N:HN,al:ALPHA}, cur=res.filter(function(x){ return x.N===HN&&x.al===ALPHA; })[0], b0=res[0];
+    HN=b0.N; ALPHA=b0.al; lsSet('vb_hn',String(HN)); saveW(); $('vHN').value=HN; $('vAlpha').value=ALPHA; $('vGrid').disabled=false;
+    var lab=function(x){ return (CURVE?'':'θερμοκρασία <b>'+String(x.al).replace('.',',')+'</b> · ')+'<b>'+x.N+'</b> προηγούμενες'; };
+    var h='✓ Δοκιμάστηκαν <b>'+res.length+'</b> συνδυασμοί στις '+rows.length+' κληρώσεις βαθμονόμησης. Καλύτερος: '+lab(b0)+' → '+f1(b0.t/rows.length)+'/'+K+', '+K+'/'+K+': '+b0.full+', κέρδη '+eur(b0.win)+(cur?' (πριν: '+lab(cur)+' → '+f1(cur.t/rows.length)+'/'+K+', κέρδη '+eur(cur.win)+')':'')+'.<br>Οι 5 καλύτεροι: '+res.slice(0,5).map(function(x){ return lab(x)+' ('+eur(x.win)+')'; }).join(' · ');
+    $('gridInfo').innerHTML=h; renderAll(); }
+  chunk(); }
 function renderAll(inner){ BON={}; buildLearn(); if(!inner) rollStart(); renderRes(); renderView(); renderList();
   $('vMode').innerHTML=MODE==='yday'?'🗓️ Λειτουργία: <b>Όλη η χθεσινή μέρα μαζί</b>':MODE==='slot'?'📅 Λειτουργία: <b>Ανά πεντάλεπτο από χθες</b>':MODE==='roll'?'🔁 Λειτουργία: <b>Βαθμονόμηση σε κάθε κλήρωση (00:00 → προηγούμενη)</b>':LEARN?'🧠 Λειτουργία: <b>Βαθμονόμηση + μάθηση</b>':'⚖️ Λειτουργία: <b>Μόνο βαθμονόμηση</b>';
   $('etaRow').style.display=LEARN?'':'none'; $('rollRow').style.display=isR()?'':'none'; $('winRow').style.display=isR()||MODE==='yday'?'none':''; $('vCal').style.display=isR()?'none':''; }
@@ -428,6 +452,7 @@ $('vRIT').value=RIT; $('vRIT').onchange=function(){ var v=Math.round(+this.value
 $('vCurve').checked=CURVE; $('vCurve').onchange=function(){ CURVE=this.checked; lsSet('vb_curveon',CURVE?'1':'0'); renderF(); renderAll(); };
 $('curveBox').addEventListener('change',function(e){ var i=e.target.dataset.f; if(i===undefined) return; var v=parseFloat(e.target.value); F[+i]=isFinite(v)?v:0; saveF(); renderF(); renderAll(); });
 renderF();
+$('vGrid').onclick=gridSearch;
 $('vHN').value=HN; $('vHN').onchange=function(){ var v=Math.round(+this.value); HN=v>=1&&v<=200?v:10; this.value=HN; lsSet('vb_hn',String(HN)); renderAll(); $('calInfo').innerHTML+='<br>🔙 Άλλαξαν οι προηγούμενες κληρώσεις σε '+HN+'· πάτα «Βαθμονόμηση τώρα» για βάρη που ταιριάζουν.'; };
 $('vEta').value=ETA; $('vEta').onchange=function(){ var v=parseFloat(this.value); ETA=isFinite(v)&&v>0?v:0.5; lsSet('vb_eta',String(ETA)); renderAll(); };
 $('vZero').onclick=function(){ for(var i=0;i<=80;i++) W[i]=0; ALPHA=1; saveW(); renderW(); renderAll(); };
