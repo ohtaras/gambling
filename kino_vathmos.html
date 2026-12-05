@@ -158,8 +158,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
       <button id="vZero">↺ Μηδέν βάρη</button>
     </div>
     <div class="row" style="margin-top:8px"><button id="vMode">⚖️ Λειτουργία: Μόνο βαθμονόμηση</button></div>
-    <div class="row" id="rollRow" style="margin-top:6px;display:none"><label class="f">🔁 Βαθμονόμηση στις πόσες προηγούμενες<input type="number" id="vRM" min="1" max="200" step="1" style="width:100px"></label><label class="f">Δοκιμές ανά κλήρωση<input type="number" id="vRIT" min="50" max="5000" step="50" style="width:100px"></label>
-      <span class="muted" style="max-width:420px">Χωρίς διάστημα ωρών: σε κάθε κλήρωση τα βάρη βαθμονομούνται στις προηγούμενες κληρώσεις (π.χ. 20) και παίζουν την επόμενη. Υπολογίζεται στα παρασκήνια· περισσότερες δοκιμές = πιο αργά.</span></div>
+    <div class="row" id="rollRow" style="margin-top:6px;display:none"><label class="f">Δοκιμές ανά κλήρωση<input type="number" id="vRIT" min="50" max="5000" step="50" style="width:100px"></label>
+      <span class="muted" style="max-width:420px">Σε κάθε κλήρωση τα βάρη βαθμονομούνται για <b>μέγιστα κέρδη</b> σε <b>όλες τις κληρώσεις της μέρας από τις 00:00 μέχρι την προηγούμενη</b>, και με αυτά παίζεται η κλήρωση. Υπολογίζεται στα παρασκήνια· περισσότερες δοκιμές = πιο δυνατή αλλά πιο αργή βαθμονόμηση.</span></div>
     <div class="row" id="etaRow" style="margin-top:6px;display:none"><label class="f">🧠 Ρυθμός μάθησης<input type="number" id="vEta" step="0.1" min="0.1" style="width:100px"></label>
       <span class="muted" style="max-width:420px">Μετά το διάστημα, σε κάθε νέα κλήρωση: όποιος ήταν στην πρόβλεψη και δεν βγήκε χάνει βάρος, όποιος βγήκε χωρίς να είναι στην πρόβλεψη κερδίζει.</span></div>
     <label class="tg"><span>🔄 Αυτόματη βαθμονόμηση κάθε μέρα μόλις τελειώσει το πρωινό διάστημα</span><span class="sw"><input type="checkbox" id="vAuto"><span></span></span></label>
@@ -190,7 +190,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v136 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v137 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -289,7 +289,7 @@ function renderRes(){ var sp=splitDay(), a=evalSet(sp.A), b=evalSet(sp.B), rl=MO
     return h+'</table></td>'; }
   if(rl){ var fs=0, fn=0; sp.all.forEach(function(id){ if(RFIT[id]!==undefined){ fs+=RFIT[id]; fn++; } });
     $('res').innerHTML='<h2>📊 Όλη η μέρα · 🔁 βαθμονόμηση σε κάθε κλήρωση · '+(DAY?fday(new Date(DAY+'T12:00:00Z').getTime()):'')+'</h2><div style="overflow-x:auto"><table><tr>'+col(rl,'🔁 Πρόβλεψη κάθε κλήρωσης')+'</tr></table></div>'+
-      '<div class="muted" style="margin-top:6px">Κάθε κλήρωση παίχτηκε με βάρη βαθμονομημένα στις <b>'+RM+'</b> προηγούμενές της, χωρίς να «ξέρει» την ίδια. Στις κληρώσεις που βαθμονομήθηκαν τα βάρη έπιαναν κατά μέσο όρο <b>'+(fn?f1(fs/fn):'—')+' / '+K+'</b>· στην επόμενη κλήρωση, που μετράει, έπιασαν <b>'+f1(rl.avg)+' / '+K+'</b>. Η τύχη δίνει <b>'+f1(K/4)+' / '+K+'</b>.</div>'; return; }
+      '<div class="muted" style="margin-top:6px">Κάθε κλήρωση παίχτηκε με βάρη βαθμονομημένα σε <b>όλες τις κληρώσεις της μέρας πριν από αυτήν</b> (από τις 00:00), χωρίς να «ξέρει» την ίδια. Στις κληρώσεις που βαθμονομήθηκαν τα βάρη έπιαναν κατά μέσο όρο <b>'+(fn?f1(fs/fn):'—')+' / '+K+'</b>· στην επόμενη κλήρωση, που μετράει, έπιασαν <b>'+f1(rl.avg)+' / '+K+'</b>. Η τύχη δίνει <b>'+f1(K/4)+' / '+K+'</b>.</div>'; return; }
   $('res').innerHTML='<h2>📊 Πρωί και υπόλοιπη μέρα · '+(DAY?fday(new Date(DAY+'T12:00:00Z').getTime()):'')+'</h2><div style="overflow-x:auto"><table><tr>'+col(a,'🌅 Βαθμονόμηση '+FROM+'–'+TO)+col(b,(LEARN?'🧠 ':'')+'☀️ Υπόλοιπη μέρα')+'</tr></table></div>'+
     '<div class="muted" style="margin-top:6px">Η τύχη δίνει <b>'+f1(K/4)+' / '+K+'</b> κατά μέσο όρο· το '+K+'/'+K+' βγαίνει 1 φορά στις '+Math.round(C(80,K)/C(20,K)).toLocaleString('el-GR')+' κληρώσεις. Αν η υπόλοιπη μέρα μείνει κοντά στο '+f1(K/4)+' ενώ το πρωί είναι πολύ πάνω, τα βάρη «ταίριαξαν» στο πρωί αλλά δεν συνεχίζουν.</div>'; }
 function board(pred,dr){ var h='<div class="grid">'; for(var n=1;n<=80;n++){ var cl=[]; if(pred.indexOf(n)>=0) cl.push('in'); if(dr&&dr.indexOf(n)>=0) cl.push('w'); h+='<i class="'+cl.join(' ')+'">'+n+'</i>'; } return h+'</div>'; }
@@ -323,27 +323,30 @@ function buildLearn(){ LW={}; if(!LEARN||!DAY) return; var sp=splitDay(), cur=W.
 /* ---------- 🔁 βαθμονόμηση σε κάθε κλήρωση: για κάθε κλήρωση τα βάρη βαθμονομούνται στις M προηγούμενες
    (χωρίς διάστημα ωρών), ξεκινώντας από τα βάρη της προηγούμενης κλήρωσης· υπολογίζεται στα παρασκήνια ---------- */
 var RM=+(lsGet('vb_rm')||20); if(!(RM>=1&&RM<=200)) RM=20;
-var RIT=+(lsGet('vb_rit')||400); if(!(RIT>=50&&RIT<=5000)) RIT=400;
+var RIT=+(lsGet('vb_rit2')||200); if(!(RIT>=50&&RIT<=5000)) RIT=200;
 var RW={}, RFIT={}, RKEY='', RRUN=null;
-function rollRows(id){ var rows=[]; for(var j=id-RM;j<id;j++){ var d=D[j]; if(!valid(d)) continue; var h=heat(j); if(!h) continue; var z=new Uint8Array(81); d.winningNumbers.list.forEach(function(n){ z[n]=1; }); rows.push({h:h,z:z}); } return rows; }
+var ROWC={};
+function rowOf(j){ var r=ROWC[j]; if(r) return r; var d=D[j]; if(!valid(d)) return null; var h=heat(j); if(!h) return null; var z=new Uint8Array(81); d.winningNumbers.list.forEach(function(n){ z[n]=1; }); return ROWC[j]={h:h,z:z}; }
+function rollRows(id){ var rows=[], first=dayIds(athDate(D[id].drawTime))[0]; for(var j=first;j<id;j++){ var r=rowOf(j); if(r) rows.push(r); } return rows; }
 function rollFit(id,w0){ var rows=rollRows(id); if(rows.length<1) return null; var w=w0.slice(), R=mulberry(id*7+K), steps=[0.5,1,2,-0.5,-1,-2];
   function score(w){ var tot=0, win=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,ALPHA), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; } return GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
   var cur=score(w);
   for(var it=0;it<RIT;it++){ var n=1+Math.floor(R()*80), old=w[n]; w[n]=old+steps[Math.floor(R()*6)]; var s2=score(w); if(s2>=cur) cur=s2; else w[n]=old; }
   var tot=0; rows.forEach(function(r){ var p=top9(r.h,w,ALPHA); for(var i=0;i<K;i++) if(r.z[p[i]]) tot++; });
   return {w:w, fit:tot/rows.length}; }
-function rollStart(){ if(MODE!=='roll'||!DAY) return; var key=[DAY,K,GOAL,RM,RIT,HN,ALPHA].join('|'); if(key!==RKEY){ RKEY=key; RW={}; RFIT={}; }
+function rollStart(){ if(MODE!=='roll'||!DAY) return; var key=[DAY,K,GOAL,RIT,HN,ALPHA].join('|'); if(key!==RKEY){ RKEY=key; RW={}; RFIT={}; ROWC={};
+    try{ var sv=JSON.parse(lsGet('vb_rw')||'null'); if(sv&&sv.key===key){ RW=sv.w||{}; RFIT=sv.f||{}; } }catch(e){} }
   if(RRUN) return; var ids=dayIds(DAY).slice(); if(ACTIVE&&athDate(ACTIVE.drawTime)===DAY&&ids.indexOf(ACTIVE.drawId)<0) ids.push(ACTIVE.drawId);
   var todo=ids.filter(function(id){ return !RW[id]; }); if(!todo.length) return; var run={}, done=0; RRUN=run;
-  function chunk(){ if(RRUN!==run) return; if(MODE!=='roll'||RKEY!==[DAY,K,GOAL,RM,RIT,HN,ALPHA].join('|')){ RRUN=null; return; } var t0=Date.now();
-    while(todo.length&&Date.now()-t0<60){ var id=todo.shift(), prev=RW[id-1]?RW[id-1]:new Array(81).fill(0), r=rollFit(id,prev); if(r){ RW[id]=r.w; RFIT[id]=r.fit; } done++; }
+  function chunk(){ if(RRUN!==run) return; if(MODE!=='roll'||RKEY!==[DAY,K,GOAL,RIT,HN,ALPHA].join('|')){ RRUN=null; return; } var t0=Date.now();
+    while(todo.length&&Date.now()-t0<50){ var id=todo.shift(), prev=RW[id-1]?RW[id-1]:new Array(81).fill(0), r=rollFit(id,prev); if(r){ RW[id]=r.w; RFIT[id]=r.fit; } done++; }
     $('calInfo').innerHTML='🔁 Βαθμονόμηση σε κάθε κλήρωση… <b>'+done+'</b> / '+(done+todo.length);
     if(done%25===0||!todo.length) renderAll(true);
-    if(todo.length) setTimeout(chunk,0); else { RRUN=null; $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε στις '+RM+' προηγούμενές της ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
+    if(todo.length) setTimeout(chunk,0); else { RRUN=null; try{ var rw={}; Object.keys(RW).forEach(function(k){ rw[k]=RW[k].map(function(x){ return Math.round(x*2)/2; }); }); lsSet('vb_rw',JSON.stringify({key:RKEY,w:rw,f:RFIT})); }catch(e){} $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε σε όλες τις κληρώσεις της μέρας πριν από αυτήν, από τις 00:00 ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
   chunk(); }
 function wFor(id){ if(MODE==='roll') return RW[id]||null; return LEARN&&LW[id]?LW[id]:W; }
 function renderAll(inner){ buildLearn(); if(!inner) rollStart(); renderRes(); renderView(); renderList();
-  $('vMode').innerHTML=MODE==='roll'?'🔁 Λειτουργία: <b>Βαθμονόμηση σε κάθε κλήρωση</b>':LEARN?'🧠 Λειτουργία: <b>Βαθμονόμηση + μάθηση</b>':'⚖️ Λειτουργία: <b>Μόνο βαθμονόμηση</b>';
+  $('vMode').innerHTML=MODE==='roll'?'🔁 Λειτουργία: <b>Βαθμονόμηση σε κάθε κλήρωση (00:00 → προηγούμενη)</b>':LEARN?'🧠 Λειτουργία: <b>Βαθμονόμηση + μάθηση</b>':'⚖️ Λειτουργία: <b>Μόνο βαθμονόμηση</b>';
   $('etaRow').style.display=LEARN?'':'none'; $('rollRow').style.display=MODE==='roll'?'':'none'; $('winRow').style.display=MODE==='roll'?'none':''; $('vCal').style.display=MODE==='roll'?'none':''; }
 
 /* ---------- φόρτωση ---------- */
@@ -365,8 +368,7 @@ $('vAuto').onchange=function(){ AUTO=this.checked; lsSet('vb_auto',AUTO?'1':'0')
 $('vDay').onchange=function(){ if(this.value){ SEL=null; setDay(this.value); } };
 $('vCal').onclick=runCal;
 $('vMode').onclick=function(){ MODE=MODE==='cal'?'learn':MODE==='learn'?'roll':'cal'; LEARN=MODE==='learn'; lsSet('vb_mode',MODE); if(MODE!=='roll') $('calInfo').innerHTML=lsGet('vb_calinfo'+sfx(K))||''; renderAll(); };
-$('vRM').value=RM; $('vRM').onchange=function(){ var v=Math.round(+this.value); RM=v>=1&&v<=200?v:20; this.value=RM; lsSet('vb_rm',String(RM)); renderAll(); };
-$('vRIT').value=RIT; $('vRIT').onchange=function(){ var v=Math.round(+this.value); RIT=v>=50&&v<=5000?v:400; this.value=RIT; lsSet('vb_rit',String(RIT)); renderAll(); };
+$('vRIT').value=RIT; $('vRIT').onchange=function(){ var v=Math.round(+this.value); RIT=v>=50&&v<=5000?v:200; this.value=RIT; lsSet('vb_rit2',String(RIT)); renderAll(); };
 $('vHN').value=HN; $('vHN').onchange=function(){ var v=Math.round(+this.value); HN=v>=1&&v<=200?v:10; this.value=HN; lsSet('vb_hn',String(HN)); renderAll(); $('calInfo').innerHTML+='<br>🔙 Άλλαξαν οι προηγούμενες κληρώσεις σε '+HN+'· πάτα «Βαθμονόμηση τώρα» για βάρη που ταιριάζουν.'; };
 $('vEta').value=ETA; $('vEta').onchange=function(){ var v=parseFloat(this.value); ETA=isFinite(v)&&v>0?v:0.5; lsSet('vb_eta',String(ETA)); renderAll(); };
 $('vZero').onclick=function(){ for(var i=0;i<=80;i++) W[i]=0; ALPHA=1; saveW(); renderW(); renderAll(); };
