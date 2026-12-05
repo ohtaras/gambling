@@ -120,6 +120,9 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
 .wc{display:flex;flex-direction:column;align-items:center;background:var(--cell);border-radius:7px;padding:3px 1px;font-size:11.5px;min-width:0;font-weight:800;color:#b9dde3}
 .wc input{width:100%;padding:3px 0;font-size:10px;letter-spacing:-.4px;text-align:center;border-radius:6px;-moz-appearance:textfield}
 .wc input::-webkit-outer-spin-button,.wc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sgrid .wc{background:var(--bg2);color:#b9dde3}
+.sgrid .wc b{font-size:11.5px;color:var(--text)} .sgrid .wc small{font-size:9px;color:var(--muted);font-weight:600}
+.sgrid .wc.in{box-shadow:inset 0 0 0 2px var(--gold);background:#3a3410} .sgrid .wc.hit{background:var(--yel)} .sgrid .wc.hit span,.sgrid .wc.hit b,.sgrid .wc.hit small{color:#2a2100}
 .wc.pos{background:#1f5a2a;color:#c9ffd2} .wc.neg{background:#5a1f26;color:#ffd0d5}
 table{width:100%;border-collapse:collapse} td,th{padding:5px 4px;text-align:left;font-size:13.5px} .c{text-align:center}
 .nums{font-variant-numeric:tabular-nums;letter-spacing:.3px}
@@ -187,7 +190,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v134 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v135 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -297,6 +300,10 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   if(!wFor(id)){ $('view').innerHTML=hh+'<div class="muted">⏳ Υπολογίζονται τα βάρη αυτής της κλήρωσης…</div>'; return; }
   var p=top9(h,wFor(id),ALPHA).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null;
   hh+=board(p,dr)+'<div class="big nums">'+p.join(' ')+'</div>';
+  var wv=wFor(id), sh='<div class="muted" style="margin-top:10px">📈 <b>Σκορ σε αυτή την κλήρωση</b> = βάρος'+(MODE==='roll'?' (βαθμονομημένο για αυτή την κλήρωση)':'')+' + '+String(ALPHA).replace('.',',')+' × φορές στις '+HN+' προηγούμενες. Πάνω ο αριθμός, κάτω το σκορ (και σε παρένθεση το βάρος).</div><div class="wgrid sgrid">';
+  for(var n=1;n<=80;n++){ var sc=wv[n]+ALPHA*h[n], cl=p.indexOf(n)>=0?' in':'', hit=dr&&dr.indexOf(n)>=0;
+    sh+='<div class="wc sc'+cl+(hit?' hit':'')+'"><span>'+n+'</span><b>'+String(Math.round(sc*10)/10).replace('.',',')+'</b><small>('+String(wv[n]).replace('.',',')+')</small></div>'; }
+  hh+=sh+'</div>';
   hh+=dr?'<div style="margin-top:4px">Βγήκαν <b>'+c+'/'+K+'</b>'+(PAY[c]?' · κέρδος <b style="color:var(--grn)">'+eur(PAY[c])+'</b>':'')+'</div>':'<div class="muted" style="color:var(--gold)">Δεν έχει γίνει ακόμα· η πρόβλεψη για αυτή την κλήρωση.</div>';
   $('view').innerHTML=hh; $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function renderList(){ var sp=splitDay(), f=mins(FROM), t=mins(TO), rows=sp.all.slice().reverse().map(function(id){ var d=D[id], h=heat(id); if(!h||!wFor(id)) return '';
