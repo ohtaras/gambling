@@ -150,7 +150,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <h2>📅 Μέρα και βαθμονόμηση</h2>
     <div class="row">
       <label class="f">🔢 Πόσοι αριθμοί<select id="vK"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
-      <label class="f">🎯 Στόχος<select id="vGoal"><option value="full">Μέγιστα «όλα σωστά» (π.χ. 6/6)</option><option value="win">Μέγιστα κέρδη</option><option value="hits">Μέγιστες επιτυχίες</option></select></label>
+      <label class="f">🎯 Στόχος<select id="vGoal"><option value="memo">🧩 Απόλυτο (απομνημόνευση, +100)</option><option value="full">Μέγιστα «όλα σωστά» (π.χ. 6/6)</option><option value="win">Μέγιστα κέρδη</option><option value="hits">Μέγιστες επιτυχίες</option></select></label>
       <label class="f">Μέρα<input type="date" id="vDay"></label>
       <span id="winRow" style="display:contents"><label class="f">Βαθμονόμηση από<input type="time" id="vFrom" step="300"></label>
       <label class="f">έως<input type="time" id="vTo" step="300"></label></span>
@@ -194,7 +194,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v141 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v142 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -255,7 +255,25 @@ function hv(al,x){ return CURVE?F[x>CAP?CAP:x]:al*x; }
 /* όλο το ιστορικό (650.000 κληρώσεις): πιθανότητα να βγει στην επόμενη, ανάλογα με τις φορές στις τελευταίες N */
 var HIST={5:[24.997,24.996,25.006,25.016,24.941,25.090],10:[25.027,24.986,25.005,24.991,25.027,24.970,24.996,24.956,24.865,24.588],20:[24.916,25.010,25.034,24.990,24.991,25.006,25.028,24.991,24.958,24.957,24.961]};
 function hvw(w,al,x){ if(!CURVE) return al*x; var i=x>CAP?CAP:x; return w.length>81?w[81+i]:F[i]; }
-function top9(h,w,al){ var t=[], ts=[]; for(var n=1;n<=80;n++){ var s=w[n]+hvw(w,al,h[n]);
+/* ---------- 🧩 απομνημόνευση (στόχος «Απόλυτο»): «κατάσταση» αριθμού = πριν από πόσες κληρώσεις βγήκε τις 3 τελευταίες φορές.
+   +100 σε κάθε (αριθμός, κατάσταση) που στις κληρώσεις βαθμονόμησης βγήκε ΚΑΘΕ φορά που εμφανίστηκε ---------- */
+var MEMO=function(){ return GOAL==='memo'; };
+var TAB={}, BON={}, BONR={}, ZS={};
+try{ TAB=JSON.parse(lsGet('vb_tab')||'{}')||{}; }catch(e){ TAB={}; }
+function zset(id){ var z=ZS[id]; if(z) return z; var d=D[id]; if(!valid(d)) return null; z=new Uint8Array(81); d.winningNumbers.list.forEach(function(n){ z[n]=1; }); return ZS[id]=z; }
+function gkey(id,n){ var g=[], i; for(i=1;i<=400&&g.length<3;i++){ var z=zset(id-i); if(z&&z[n]) g.push(i); } while(g.length<3) g.push(999); return n+':'+g.join(':'); }
+function bonus(id){ var b=BON[id]; if(b) return b; b=new Array(81).fill(0); for(var n=1;n<=80;n++) if(TAB[gkey(id,n)]) b[n]=100; return BON[id]=b; }
+function memoTab(ids){ var bad={}, good={}, keys={};
+  ids.forEach(function(id){ var z=zset(id); if(!z) return; keys[id]=[]; for(var n=1;n<=80;n++){ var k=gkey(id,n); keys[id][n]=k; if(!z[n]) bad[k]=1; } });
+  ids.forEach(function(id){ var z=zset(id); if(!z) return; for(var n=1;n<=80;n++) if(z[n]&&!bad[keys[id][n]]) good[keys[id][n]]=1; });
+  TAB=good; BON={}; try{ lsSet('vb_tab',JSON.stringify(TAB)); }catch(e){} }
+/* στη λειτουργία 🔁: για κάθε κλήρωση, ό,τι έμαθε από όλες τις κληρώσεις της μέρας πριν από αυτήν */
+function memoRoll(){ BONR={}; if(!DAY) return; var ids=dayIds(DAY).slice(); if(ACTIVE&&athDate(ACTIVE.drawTime)===DAY&&ids.indexOf(ACTIVE.drawId)<0) ids.push(ACTIVE.drawId);
+  var bad={}, good={};
+  ids.forEach(function(id){ var b=new Array(81).fill(0), ks=[]; for(var n=1;n<=80;n++){ ks[n]=gkey(id,n); if(good[ks[n]]) b[n]=100; } BONR[id]=b;
+    var z=zset(id); if(!z) return; for(var m=1;m<=80;m++){ var k=ks[m]; if(!z[m]){ bad[k]=1; delete good[k]; } else if(!bad[k]) good[k]=1; } }); }
+function bFor(id){ if(!MEMO()) return null; return MODE==='roll'?(BONR[id]||null):bonus(id); }
+function top9(h,w,al,bo){ var t=[], ts=[]; for(var n=1;n<=80;n++){ var s=w[n]+hvw(w,al,h[n])+(bo?bo[n]:0);
     if(t.length<K||s>ts[K-1]){ var j=Math.min(t.length,K-1); if(t.length<K){ t.push(n); ts.push(s); j=t.length-1; } else { t[j]=n; ts[j]=s; }
       while(j>0&&ts[j]>ts[j-1]){ var a=ts[j]; ts[j]=ts[j-1]; ts[j-1]=a; var bb=t[j]; t[j]=t[j-1]; t[j-1]=bb; j--; } } }
   return t; }
@@ -267,7 +285,7 @@ function hitsOf(p,list){ var c=0; for(var i=0;i<p.length;i++) if(list.indexOf(p[
 var CALRUN=null, GOAL=lsGet('vb_goal')||'win';
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function hashStr(x){ var h=2166136261; for(var i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
-function calibrate(ids,done){ if(CALRUN) CALRUN.stop=true;
+function calibrate(ids,done){ if(CALRUN) CALRUN.stop=true; if(MEMO()){ memoTab(ids); done&&done(); return; }
   var rows=ids.map(function(id){ var h=heat(id); if(!h) return null; var z=new Uint8Array(81); D[id].winningNumbers.list.forEach(function(n){ z[n]=1; }); return {h:h,z:z}; }).filter(Boolean);
   if(!rows.length){ done&&done(); return; }
   function score(w,al){ var tot=0, win=0, full=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,al), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; if(c===K) full++; }
@@ -292,7 +310,7 @@ function calibrate(ids,done){ if(CALRUN) CALRUN.stop=true;
 /* ---------- υπολογισμός της μέρας ---------- */
 function dayIds(ad){ return Object.keys(D).map(Number).filter(function(id){ return D[id].drawTime&&athDate(D[id].drawTime)===ad; }).sort(function(a,b){return a-b;}); }
 function evalSet(ids){ var dist=new Array(K+1).fill(0), n=0, tot=0, win=0;
-  ids.forEach(function(id){ var d=D[id]; if(!valid(d)) return; var h=heat(id); if(!h) return; var wf=wFor(id); if(!wf) return; var c=hitsOf(top9(h,wf,ALPHA),d.winningNumbers.list); dist[c]++; n++; tot+=c; win+=PAY[c]||0; });
+  ids.forEach(function(id){ var d=D[id]; if(!valid(d)) return; var h=heat(id); if(!h) return; var wf=wFor(id); if(!wf) return; var c=hitsOf(top9(h,wf,ALPHA,bFor(id)),d.winningNumbers.list); dist[c]++; n++; tot+=c; win+=PAY[c]||0; });
   return {dist:dist,n:n,avg:n?tot/n:0,win:win}; }
 function splitDay(){ var ids=dayIds(DAY), f=mins(FROM), t=mins(TO), A=[], B=[]; ids.forEach(function(id){ var m=mins(hm(D[id].drawTime)); if(m>=f&&m<t) A.push(id); else if(m>=t) B.push(id); }); return {all:ids,A:A,B:B}; }
 function renderRes(){ var sp=splitDay(), a=evalSet(sp.A), b=evalSet(sp.B), rl=MODE==='roll'?evalSet(sp.all):null;
@@ -312,16 +330,17 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   if(!h){ $('view').innerHTML=hh+'<div class="muted">Λείπουν οι προηγούμενες κληρώσεις.</div>'; return; }
   if(MODE==='roll'&&!RW[id]&&!(RRUN&&DAY===athDate(d.drawTime))){ var rf=rollFit(id,RW[id-1]||new Array(81).fill(0)); if(rf){ RW[id]=rf.w; RFIT[id]=rf.fit; } }
   if(!wFor(id)){ $('view').innerHTML=hh+'<div class="muted">⏳ Υπολογίζονται τα βάρη αυτής της κλήρωσης…</div>'; return; }
-  var p=top9(h,wFor(id),ALPHA).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null;
+  var p=top9(h,wFor(id),ALPHA,bFor(id)).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null;
   hh+=board(p,dr)+'<div class="big nums">'+p.join(' ')+'</div>';
+  var bo=bFor(id); if(bo){ var got=[]; for(var q=1;q<=80;q++) if(bo[q]) got.push('<b>'+q+'</b> <small>('+gkey(id,q).split(':').slice(1).map(function(x){ return x==='999'?'—':x; }).join('·')+')</small>'); hh+='<div class="muted" style="margin-top:4px">🧩 Πήραν <b>+100</b> (μαθημένη κατάσταση): '+(got.length?got.join(' · '):'κανένας')+'.</div>'; }
   var wv=wFor(id), sh='<div class="muted" style="margin-top:10px">📈 <b>Σκορ σε αυτή την κλήρωση</b> = βάρος'+(MODE==='roll'?' (βαθμονομημένο για αυτή την κλήρωση)':'')+' + '+(CURVE?'το βάρος της καμπύλης για τις φορές που βγήκε στις '+HN+' προηγούμενες':String(ALPHA).replace('.',',')+' × φορές στις '+HN+' προηγούμενες')+'. Πάνω ο αριθμός, κάτω το σκορ (και σε παρένθεση το βάρος).</div><div class="wgrid sgrid">';
-  for(var n=1;n<=80;n++){ var sc=wv[n]+hvw(wv,ALPHA,h[n]), cl=p.indexOf(n)>=0?' in':'', hit=dr&&dr.indexOf(n)>=0;
+  for(var n=1;n<=80;n++){ var sc=wv[n]+hvw(wv,ALPHA,h[n])+(bo?bo[n]:0), cl=p.indexOf(n)>=0?' in':'', hit=dr&&dr.indexOf(n)>=0;
     sh+='<div class="wc sc'+cl+(hit?' hit':'')+'"><span>'+n+'</span><b>'+String(Math.round(sc*10)/10).replace('.',',')+'</b><small>('+String(wv[n]).replace('.',',')+')</small></div>'; }
   hh+=sh+'</div>';
   hh+=dr?'<div style="margin-top:4px">Βγήκαν <b>'+c+'/'+K+'</b>'+(PAY[c]?' · κέρδος <b style="color:var(--grn)">'+eur(PAY[c])+'</b>':'')+'</div>':'<div class="muted" style="color:var(--gold)">Δεν έχει γίνει ακόμα· η πρόβλεψη για αυτή την κλήρωση.</div>';
   $('view').innerHTML=hh; if(MODE==='roll'){ renderW(); renderF(); } $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function renderList(){ var sp=splitDay(), f=mins(FROM), t=mins(TO), rows=sp.all.slice().reverse().map(function(id){ var d=D[id], h=heat(id); if(!h||!wFor(id)) return '';
-    var p=top9(h,wFor(id),ALPHA).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null, m=mins(hm(d.drawTime)), inA=m>=f&&m<t;
+    var p=top9(h,wFor(id),ALPHA,bFor(id)).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null, m=mins(hm(d.drawTime)), inA=m>=f&&m<t;
     return '<tr class="go" data-id="'+id+'"><td>'+(MODE==='roll'?'🔁':inA?'🌅':'☀️')+' '+hm(d.drawTime)+'</td><td class="nums">'+p.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</td><td class="c"><b'+(dr&&good(c)?' style="color:var(--grn)"':'')+'>'+(dr?c+'/'+K:'⏳')+'</b></td></tr>'; }).join('');
   $('list').innerHTML='<h2>🗒️ Όλες οι κληρώσεις της μέρας</h2><div style="overflow-x:auto"><table>'+rows+'</table></div><div class="muted">🌅 = κληρώσεις βαθμονόμησης · ☀️ = υπόλοιπη μέρα· πάτα μια γραμμή για να τη δεις στον πίνακα.</div>'; }
 function renderW(){ var ro=MODE==='roll', id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), wv=ro?RW[id]:W, h='';
@@ -336,7 +355,7 @@ var LW={};
 function buildLearn(){ LW={}; if(!LEARN||!DAY) return; var sp=splitDay(), cur=W.slice(), rest=sp.B.slice();
   if(ACTIVE&&athDate(ACTIVE.drawTime)===DAY&&rest.indexOf(ACTIVE.drawId)<0&&mins(hm(ACTIVE.drawTime))>=mins(TO)) rest.push(ACTIVE.drawId);
   rest.forEach(function(id){ LW[id]=cur.slice(); var d=D[id]; if(!valid(d)) return; var h=heat(id); if(!h) return;
-    var pr=top9(h,cur,ALPHA), z={}; d.winningNumbers.list.forEach(function(n){ z[n]=1; });
+    var pr=top9(h,cur,ALPHA,bFor(id)), z={}; d.winningNumbers.list.forEach(function(n){ z[n]=1; });
     pr.forEach(function(n){ if(!z[n]) cur[n]-=ETA; }); d.winningNumbers.list.forEach(function(n){ if(pr.indexOf(n)<0) cur[n]+=ETA*K/20; }); }); }
 /* ---------- 🔁 βαθμονόμηση σε κάθε κλήρωση: για κάθε κλήρωση τα βάρη βαθμονομούνται στις M προηγούμενες
    (χωρίς διάστημα ωρών), ξεκινώντας από τα βάρη της προηγούμενης κλήρωσης· υπολογίζεται στα παρασκήνια ---------- */
@@ -353,7 +372,7 @@ function rollFit(id,w0){ var rows=rollRows(id); if(rows.length<1) return null; v
   for(var it=0;it<RIT;it++){ var n=CURVE&&R()<0.15?81+Math.floor(R()*(CAP+1)):1+Math.floor(R()*80), old=w[n]; w[n]=old+steps[Math.floor(R()*6)]; var s2=score(w); if(s2>=cur) cur=s2; else w[n]=old; }
   var tot=0; rows.forEach(function(r){ var p=top9(r.h,w,ALPHA); for(var i=0;i<K;i++) if(r.z[p[i]]) tot++; });
   return {w:w, fit:tot/rows.length}; }
-function rollStart(){ if(MODE!=='roll'||!DAY) return; var key=[DAY,K,GOAL,RIT,HN,ALPHA,CURVE?F.join(','):''].join('|'); if(key!==RKEY){ RKEY=key; RW={}; RFIT={}; ROWC={};
+function rollStart(){ if(MODE!=='roll'||!DAY) return; if(MEMO()){ memoRoll(); var ids0=dayIds(DAY).slice(); if(ACTIVE) ids0.push(ACTIVE.drawId); ids0.forEach(function(id){ RW[id]=W; RFIT[id]=undefined; }); RKEY='memo'; $('calInfo').innerHTML='✓ 🧩 Απόλυτο: σε κάθε κλήρωση +100 σε όσους (αριθμός, κατάσταση) βγήκαν κάθε φορά σε όλες τις κληρώσεις της μέρας πριν από αυτήν.'; return; } var key=[DAY,K,GOAL,RIT,HN,ALPHA,CURVE?F.join(','):''].join('|'); if(key!==RKEY){ RKEY=key; RW={}; RFIT={}; ROWC={};
     try{ var sv=JSON.parse(lsGet('vb_rw')||'null'); if(sv&&sv.key===key){ RW=sv.w||{}; RFIT=sv.f||{}; } }catch(e){} }
   if(RRUN) return; var ids=dayIds(DAY).slice(); if(ACTIVE&&athDate(ACTIVE.drawTime)===DAY&&ids.indexOf(ACTIVE.drawId)<0) ids.push(ACTIVE.drawId);
   var todo=ids.filter(function(id){ return !RW[id]; }); if(!todo.length) return; var run={}, done=0; RRUN=run;
@@ -361,7 +380,7 @@ function rollStart(){ if(MODE!=='roll'||!DAY) return; var key=[DAY,K,GOAL,RIT,HN
     while(todo.length&&Date.now()-t0<50){ var id=todo.shift(), prev=RW[id-1]?RW[id-1]:new Array(81).fill(0), r=rollFit(id,prev); if(r){ RW[id]=r.w; RFIT[id]=r.fit; } done++; }
     $('calInfo').innerHTML='🔁 Βαθμονόμηση σε κάθε κλήρωση… <b>'+done+'</b> / '+(done+todo.length);
     if(done%25===0||!todo.length) renderAll(true);
-    if(todo.length) setTimeout(chunk,0); else { RRUN=null; try{ var rw={}; Object.keys(RW).forEach(function(k){ rw[k]=RW[k].map(function(x){ return Math.round(x*2)/2; }); }); lsSet('vb_rw',JSON.stringify({key:RKEY,w:rw,f:RFIT})); }catch(e){} $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε σε όλες τις κληρώσεις της μέρας πριν από αυτήν, από τις 00:00 ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
+    if(todo.length) setTimeout(chunk,0); else { RRUN=null; try{ var rw={}; Object.keys(RW).forEach(function(k){ rw[k]=RW[k].map(function(x){ return Math.round(x*2)/2; }); }); lsSet('vb_rw',JSON.stringify({key:RKEY,w:rw,f:RFIT})); }catch(e){} $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε σε όλες τις κληρώσεις της μέρας πριν από αυτήν, από τις 00:00 ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='memo'?'απόλυτο με απομνημόνευση':GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
   chunk(); }
 function wFor(id){ if(MODE==='roll') return RW[id]||null; return LEARN&&LW[id]?LW[id]:W; }
 function renderF(){ var box=$('curveBox'); if(!CURVE){ box.style.display='none'; return; } box.style.display=''; var rid=SEL||(ACTIVE?ACTIVE.drawId:LATEST), ro=MODE==='roll', FF=ro&&RW[rid]&&RW[rid].length>81?RW[rid].slice(81).map(function(x){ return Math.round(x*2)/2; }):F;
@@ -373,7 +392,7 @@ function renderF(){ var box=$('curveBox'); if(!CURVE){ box.style.display='none';
       '<td class="c"><small>'+(hs[i]!==undefined?hs[i].toFixed(2).replace('.',',')+'%':'—')+'</small></td></tr>'; }
   h+='</table><div class="muted" style="margin-top:4px">* Σε όλο το ιστορικό (650.000 κληρώσεις): πόσο συχνά βγήκε ένας αριθμός στην επόμενη κλήρωση, ανάλογα με το πόσες φορές είχε βγει στις '+hk+' προηγούμενες. Η τύχη δίνει 25%.</div>';
   box.innerHTML=h; }
-function renderAll(inner){ buildLearn(); if(!inner) rollStart(); renderRes(); renderView(); renderList();
+function renderAll(inner){ BON={}; buildLearn(); if(!inner) rollStart(); renderRes(); renderView(); renderList();
   $('vMode').innerHTML=MODE==='roll'?'🔁 Λειτουργία: <b>Βαθμονόμηση σε κάθε κλήρωση (00:00 → προηγούμενη)</b>':LEARN?'🧠 Λειτουργία: <b>Βαθμονόμηση + μάθηση</b>':'⚖️ Λειτουργία: <b>Μόνο βαθμονόμηση</b>';
   $('etaRow').style.display=LEARN?'':'none'; $('rollRow').style.display=MODE==='roll'?'':'none'; $('winRow').style.display=MODE==='roll'?'none':''; $('vCal').style.display=MODE==='roll'?'none':''; }
 
@@ -382,10 +401,10 @@ function loadDay(ad){ $('dot').classList.add('busy'); return Promise.all([day(ad
 function setDay(ad){ DAY=ad; $('vDay').value=ad; return loadDay(ad).then(function(){ maybeAuto(); renderAll(); }); }
 function maybeAuto(){ if(!AUTO||DAY!==athDate(Date.now())||CALDAY===DAY) return; var sp=splitDay(); var nowm=mins(hm(Date.now()));
   if(nowm<mins(TO)||!sp.A.length) return; CALDAY=DAY; lsSet('vb_calday'+sfx(K),DAY); runCal(); }
-function runCal(){ var sp=splitDay(); $('vCal').disabled=true; calibrate(sp.A,function(){ $('vCal').disabled=false; renderW(); var a=evalSet(sp.A); $('calInfo').innerHTML='✓ ('+K+' αριθμοί) Βαθμονομήθηκε στις '+sp.A.length+' κληρώσεις '+FROM+'–'+TO+' της '+DAY.split('-').reverse().join('/')+' · στόχος: '+(GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+' · διάστημα: κέρδη <b>'+eur(a.win)+'</b> ('+(a.win-a.n*0.5>=0?'+':'')+eur(a.win-a.n*0.5)+'), <b>'+f1(a.avg)+'/'+K+'</b> μέσος όρος, '+K+'/'+K+': <b>'+a.dist[K]+'</b>'; lsSet('vb_calinfo'+sfx(K),$('calInfo').innerHTML); renderAll(); }); }
+function runCal(){ var sp=splitDay(); $('vCal').disabled=true; calibrate(sp.A,function(){ $('vCal').disabled=false; renderW(); var a=evalSet(sp.A); $('calInfo').innerHTML='✓ ('+K+' αριθμοί) Βαθμονομήθηκε στις '+sp.A.length+' κληρώσεις '+FROM+'–'+TO+' της '+DAY.split('-').reverse().join('/')+' · στόχος: '+(GOAL==='memo'?'απόλυτο με απομνημόνευση':GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+' · διάστημα: κέρδη <b>'+eur(a.win)+'</b> ('+(a.win-a.n*0.5>=0?'+':'')+eur(a.win-a.n*0.5)+'), <b>'+f1(a.avg)+'/'+K+'</b> μέσος όρος, '+K+'/'+K+': <b>'+a.dist[K]+'</b>'; lsSet('vb_calinfo'+sfx(K),$('calInfo').innerHTML); renderAll(); }); }
 
 /* ---------- επιλογές ---------- */
-$('vGoal').value=GOAL; $('vGoal').onchange=function(){ GOAL=this.value; lsSet('vb_goal',GOAL); };
+$('vGoal').value=GOAL; $('vGoal').onchange=function(){ GOAL=this.value; lsSet('vb_goal',GOAL); RKEY=''; RW={}; renderAll(); };
 $('vK').value=String(K);
 $('vK').onchange=function(){ if(CALRUN){ CALRUN.stop=true; CALRUN=null; $('vCal').disabled=false; } K=+this.value; lsSet('vb_k',String(K)); PAY=PAYS[K]; loadW(); CALDAY=lsGet('vb_calday'+sfx(K))||'';
   $('calInfo').innerHTML=lsGet('vb_calinfo'+sfx(K))||'Δεν έχει γίνει βαθμονόμηση για '+K+' αριθμούς ακόμα· πάτα «Βαθμονόμηση τώρα».'; renderW(); maybeAuto(); renderAll(); };
