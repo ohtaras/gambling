@@ -179,8 +179,22 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
   </div>
 
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τελευταία">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v123 · 04/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v132 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_9.html">🎯 Εννιάδα</a></footer>
 </div>
+<script>
+/* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
+(function(){
+  var VD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function opts(st){ var h=''; for(var m=0;m<1440;m+=st){ var v=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); h+='<option value="'+v+'">'+v+'</option>'; } return h; }
+  function fix(s){ Object.defineProperty(s,'value',{configurable:true,get:function(){ return VD.get.call(s); },set:function(v){ v=String(v||'').slice(0,5); if(v&&!s.querySelector('option[value="'+v+'"]')){ var o=document.createElement('option'); o.value=o.textContent=v; s.appendChild(o); } VD.set.call(s,v); }}); return s; }
+  function conv(inp){ var st=Math.max(1,Math.round((+inp.getAttribute('step')||60)/60)), s=document.createElement('select');
+    ['id','className','title'].forEach(function(k){ if(inp[k]) s[k]=inp[k]; }); if(inp.getAttribute('aria-label')) s.setAttribute('aria-label',inp.getAttribute('aria-label'));
+    s.innerHTML=opts(st); fix(s); var v=inp.value||inp.getAttribute('value'); s.value=v||''; if(!v) s.selectedIndex=-1; inp.parentNode.replaceChild(s,inp); }
+  window.tsel=function(id,v,st){ return '<select id="'+id+'" class="tsel">'+opts(st||5)+'</select>'; };
+  window.tselFix=function(id,v){ var s=document.getElementById(id); if(s){ fix(s); s.value=v; } };
+  [].slice.call(document.querySelectorAll('input[type=time]')).forEach(conv);
+})();
+</script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i);};
@@ -339,7 +353,7 @@ function tune(){ var el=$('tunec'); if(!OPT.tune){ el.innerHTML=''; TKEY=''; ret
   keys.sort(function(a,c){ var A=T1.A[a], B=T1.A[c]; var wa=A&&A.num?A.hit/A.num:-1, wb=B&&B.num?B.hit/B.num:-1; return wb-wa; });
   var heavy=keys.filter(function(k){ var a=T1.A[k]; return a&&a.num>=40&&a.hit/a.num>0.25; });
   var h='<div class="card" id="tunecard"><h2>🎚️ Κούρδισμα · '+fday(b.drawTime)+'</h2>';
-  h+='<div class="row"><label class="f">Κούρδισμα από<input type="time" id="tTF" step="300" value="'+TF+'"></label><label class="f">έως<input type="time" id="tTT" step="300" value="'+TT+'"></label></div>';
+  h+='<div class="row"><label class="f">Κούρδισμα από'+tsel('tTF')+'</label><label class="f">έως'+tsel('tTT')+'</label></div>';
   h+='<div class="muted">Για κάθε κλήρωση βάσης στο διάστημα '+TF+'–'+TT+' ('+T1.nb+' κληρώσεις) μετράει πόσοι αριθμοί κάθε κατηγορίας ξαναβγήκαν στις '+NX+' επόμενες. Η τύχη δίνει <b>25%</b>· <b>βάρος</b> = ποσοστό ÷ 25% (π.χ. ×1,20 = 20% πάνω από την τύχη). Δεξιά: οι ίδιες κατηγορίες στην <b>υπόλοιπη μέρα</b> μετά τις '+TT+' ('+T2.nb+' κληρώσεις μέχρι τώρα, ζωντανά).</div>';
   h+='<div style="overflow-x:auto"><table class="tune"><tr><th>Κατηγορία</th><th class="c">Κούρδισμα</th><th class="c">Βάρος</th><th class="c">Υπόλοιπη μέρα</th><th class="c">Βάρος</th><th class="c">Συνέχισε;</th></tr>';
   keys.forEach(function(k){ var a=T1.A[k], r=T2.A[k], C=(a||r).C;
@@ -352,6 +366,7 @@ function tune(){ var el=$('tunec'); if(!OPT.tune){ el.innerHTML=''; TKEY=''; ret
   var okc=heavy.filter(function(k){ var r=T2.A[k]; return r&&r.num>=20&&r.hit/r.num>0.25; }).length, chk=heavy.filter(function(k){ var r=T2.A[k]; return r&&r.num>=20; }).length;
   h+='<div class="muted" style="margin-top:6px"><b>Βαριές</b> (βάρος πάνω από ×1 στο κούρδισμα): '+(heavy.length?heavy.map(function(k){ return dot(T1.A[k].C)+' '+(T1.A[k].C.s||T1.A[k].C.name); }).join(' · '):'καμία')+(chk?' · στην υπόλοιπη μέρα συνέχισαν βαριές <b>'+okc+' από '+chk+'</b>':T2.nb?'':' · η υπόλοιπη μέρα δεν έχει ξεκινήσει ακόμα')+'.<br>★ = η διαφορά από την τύχη είναι μεγαλύτερη από όσο εξηγείται συνήθως από σύμπτωση (πάνω από 2 τυπικές αποκλίσεις). Αν μια βαριά κατηγορία είναι πραγματικά βαριά, θα πρέπει να μένει πράσινη και στην υπόλοιπη μέρα.</div></div>';
   el.innerHTML=h; if(lsGet('ep_c_tunecard')==='1') $('tunecard').classList.add('closed');
+  tselFix('tTF',TF); tselFix('tTT',TT);
   $('tTF').onchange=function(){ TF=this.value||'00:00'; lsSet('ep_tf',TF); TKEY=''; tune(); };
   $('tTT').onchange=function(){ TT=this.value||'10:00'; lsSet('ep_tt',TT); TKEY=''; tune(); }; }
 function go(id){ id=Math.min(id,LATEST); BASE=id; FOLLOW=(id===LATEST-NX); lsSet('ep_base',String(id)); $('dot').classList.add('busy');

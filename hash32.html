@@ -78,9 +78,23 @@ summary{cursor:pointer}details>summary{list-style:none}details>summary::-webkit-
 <div class="card"><details id="dSum" open><summary><b id="lblSum">📊 Σύνοψη ημέρας</b> <span class="muted" id="lblSumW" style="font-size:13px"></span></summary><div id="sum"></div></details></div>
 <div class="card"><details id="dList"><summary><b id="lblList">📋 Όλες οι κληρώσεις της ημέρας</b> <span class="muted" id="cnt" style="font-size:13px"></span></summary>
   <div class="scroll" style="margin-top:6px"><table id="tbl"></table></div></details></div>
-<div class="muted" style="text-align:center;font-size:11px;margin-top:14px">έκδοση v65 · 23/11/2026 · <a href="general.html" style="color:inherit">🗂️ General</a></div>
+<div class="muted" style="text-align:center;font-size:11px;margin-top:14px">έκδοση v132 · 05/12/2026 · <a href="general.html" style="color:inherit">🗂️ General</a></div>
 </div>
 <div id="nav"><button data-v="dprev" class="dy" title="Προηγούμενη μέρα">◀📅</button><button data-v="-10">⏪10</button><button data-v="-1">◀</button><button data-v="live" class="live">🟢</button><button data-v="1">▶</button><button data-v="10">10⏩</button><button data-v="dnext" class="dy" title="Επόμενη μέρα">📅▶</button></div>
+<script>
+/* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
+(function(){
+  var VD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function opts(st){ var h=''; for(var m=0;m<1440;m+=st){ var v=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); h+='<option value="'+v+'">'+v+'</option>'; } return h; }
+  function fix(s){ Object.defineProperty(s,'value',{configurable:true,get:function(){ return VD.get.call(s); },set:function(v){ v=String(v||'').slice(0,5); if(v&&!s.querySelector('option[value="'+v+'"]')){ var o=document.createElement('option'); o.value=o.textContent=v; s.appendChild(o); } VD.set.call(s,v); }}); return s; }
+  function conv(inp){ var st=Math.max(1,Math.round((+inp.getAttribute('step')||60)/60)), s=document.createElement('select');
+    ['id','className','title'].forEach(function(k){ if(inp[k]) s[k]=inp[k]; }); if(inp.getAttribute('aria-label')) s.setAttribute('aria-label',inp.getAttribute('aria-label'));
+    s.innerHTML=opts(st); fix(s); var v=inp.value||inp.getAttribute('value'); s.value=v||''; if(!v) s.selectedIndex=-1; inp.parentNode.replaceChild(s,inp); }
+  window.tsel=function(id,v,st){ return '<select id="'+id+'" class="tsel">'+opts(st||5)+'</select>'; };
+  window.tselFix=function(id,v){ var s=document.getElementById(id); if(s){ fix(s); s.value=v; } };
+  [].slice.call(document.querySelectorAll('input[type=time]')).forEach(conv);
+})();
+</script>
 <script>
 var API='https://api.opap.gr/draws/v3.0/1100';
 function $(i){ return document.getElementById(i); }

@@ -175,8 +175,22 @@ footer a{color:inherit}
 
   <button id="netp" type="button" style="display:none" aria-label="Καθαρό ημέρας"></button>
   <div id="fbar" style="display:none"><button id="fdPrev" aria-label="Μέρα πίσω">⏪</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Επόμενη κλήρωση">⏱</button><button id="fdNext" aria-label="Μέρα μπροστά">⏩</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v76 · 25/11/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_4x3.html">🔲 Κουτί 4×3</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v132 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_4x3.html">🔲 Κουτί 4×3</a></footer>
 </div>
+<script>
+/* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
+(function(){
+  var VD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function opts(st){ var h=''; for(var m=0;m<1440;m+=st){ var v=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); h+='<option value="'+v+'">'+v+'</option>'; } return h; }
+  function fix(s){ Object.defineProperty(s,'value',{configurable:true,get:function(){ return VD.get.call(s); },set:function(v){ v=String(v||'').slice(0,5); if(v&&!s.querySelector('option[value="'+v+'"]')){ var o=document.createElement('option'); o.value=o.textContent=v; s.appendChild(o); } VD.set.call(s,v); }}); return s; }
+  function conv(inp){ var st=Math.max(1,Math.round((+inp.getAttribute('step')||60)/60)), s=document.createElement('select');
+    ['id','className','title'].forEach(function(k){ if(inp[k]) s[k]=inp[k]; }); if(inp.getAttribute('aria-label')) s.setAttribute('aria-label',inp.getAttribute('aria-label'));
+    s.innerHTML=opts(st); fix(s); var v=inp.value||inp.getAttribute('value'); s.value=v||''; if(!v) s.selectedIndex=-1; inp.parentNode.replaceChild(s,inp); }
+  window.tsel=function(id,v,st){ return '<select id="'+id+'" class="tsel">'+opts(st||5)+'</select>'; };
+  window.tselFix=function(id,v){ var s=document.getElementById(id); if(s){ fix(s); s.value=v; } };
+  [].slice.call(document.querySelectorAll('input[type=time]')).forEach(conv);
+})();
+</script>
 <script>
 /* ===== Εννιάδα 10/90 — πυρήνας (ίδιος στη σελίδα και στη δοκιμή) ===== */
 var N9 = {};

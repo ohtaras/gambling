@@ -136,7 +136,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
 <body>
 <div class="wrap">
   <header><img src="img/allwyn.png" alt=""><h1>⚖️ Βαθμονόμηση ΚΙΝΟ</h1></header>
-  <p class="lead">Κάθε αριθμός 1–80 έχει ένα <b>βάρος</b>. Σε κάθε κλήρωση η πρόβλεψη είναι οι <b>αριθμοί με το μεγαλύτερο σκορ</b> (διαλέγεις πόσους: 1 έως 12) (σκορ = βάρος + θερμοκρασία × φορές στις 10 προηγούμενες). Η βαθμονόμηση στις <b>πρωινές κληρώσεις</b> (00:00–08:00) δίνει βάρη ώστε να πιάνουν όσο περισσότερα γίνεται σε όλες τις κληρώσεις του διαστήματος, και μετά περνούν αυτόματα στην υπόλοιπη μέρα για να φανεί αν συνεχίζουν.</p>
+  <p class="lead">Κάθε αριθμός 1–80 έχει ένα <b>βάρος</b>. Σε κάθε κλήρωση η πρόβλεψη είναι οι <b>αριθμοί με το μεγαλύτερο σκορ</b> (διαλέγεις πόσους: 1 έως 12) (σκορ = βάρος + θερμοκρασία × φορές στις N προηγούμενες, N = 10 ή όσο ορίσεις). Η βαθμονόμηση στις <b>πρωινές κληρώσεις</b> (00:00–08:00) δίνει βάρη ώστε να πιάνουν όσο περισσότερα γίνεται σε όλες τις κληρώσεις του διαστήματος, και μετά περνούν αυτόματα στην υπόλοιπη μέρα για να φανεί αν συνεχίζουν.</p>
 
   <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση…</span></div></div>
 
@@ -168,7 +168,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
 
   <div class="card" id="wcard">
     <h2>🎛️ Βάρη αριθμών</h2>
-    <div class="row"><label class="f">🌡️ Θερμοκρασία (βάρος για κάθε φορά στις 10 προηγούμενες)<input type="number" id="vAlpha" step="0.5" style="width:110px"></label></div>
+    <div class="row"><label class="f">🌡️ Θερμοκρασία (βάρος για κάθε φορά που βγήκε)<input type="number" id="vAlpha" step="0.5" style="width:110px"></label>
+      <label class="f">🔙 Στις πόσες προηγούμενες κληρώσεις<input type="number" id="vHN" min="1" max="200" step="1" style="width:110px"></label></div>
     <div class="muted" style="margin:6px 0">Άλλαξε όποιο βάρος θέλεις· η πρόβλεψη και τα αποτελέσματα ξαναϋπολογίζονται αμέσως. Μεγαλύτερο βάρος = πιο εύκολα μπαίνει στην πρόβλεψη.</div>
     <div id="wgrid" class="wgrid"></div>
   </div>
@@ -176,21 +177,35 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   <div class="card" id="how">
     <h2>❓ Πώς δουλεύει</h2>
     <div class="muted">
-      <b>Σκορ</b> ενός αριθμού σε μια κλήρωση = το βάρος του (παράθυρο βαρών) + θερμοκρασία × πόσες φορές βγήκε στις 10 προηγούμενες κληρώσεις. Η πρόβλεψη είναι όσοι αριθμοί έχεις διαλέξει (1–12) με το μεγαλύτερο σκορ (σε ισοπαλία ο μικρότερος αριθμός).<br>
+      <b>Σκορ</b> ενός αριθμού σε μια κλήρωση = το βάρος του (παράθυρο βαρών) + θερμοκρασία × πόσες φορές βγήκε στις N προηγούμενες κληρώσεις (το N το ορίζεις στο παράθυρο βαρών, προεπιλογή 10). Η πρόβλεψη είναι όσοι αριθμοί έχεις διαλέξει (1–12) με το μεγαλύτερο σκορ (σε ισοπαλία ο μικρότερος αριθμός).<br>
       <b>Βαθμονόμηση</b> = ξεκινά πάντα από μηδέν βάρη και δοκιμάζει 20.000 αλλαγές στα βάρη των 80 αριθμών και στη θερμοκρασία (4 γύροι, με διαφορετική αρχική θερμοκρασία), κρατώντας τα καλύτερα για τον <b>στόχο</b>: μέγιστα κέρδη ή μέγιστες επιτυχίες σε όλες μαζί τις κληρώσεις του διαστήματος. Ίδιο διάστημα και ίδιος στόχος → πάντα το ίδιο αποτέλεσμα. Τα βάρη που βγαίνουν είναι αυτά του παραθύρου και είναι ίδια σε κάθε κλήρωση.<br>
       <b>Η τύχη</b> = μια στήλη πιάνει κατά μέσο όρο το ένα τέταρτο των αριθμών της (π.χ. 1,5 / 6 ή 2,25 / 9)· το 6/6 βγαίνει 1 φορά στις 7.753 κληρώσεις, το 9/9 1 φορά στις 1.380.688. Ό,τι πετυχαίνει η βαθμονόμηση στο πρωί είναι «ταίριασμα» σε κληρώσεις που ήδη ξέρει· το πραγματικό τεστ είναι η υπόλοιπη μέρα.
     </div>
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v131 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v132 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
+<script>
+/* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
+(function(){
+  var VD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function opts(st){ var h=''; for(var m=0;m<1440;m+=st){ var v=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); h+='<option value="'+v+'">'+v+'</option>'; } return h; }
+  function fix(s){ Object.defineProperty(s,'value',{configurable:true,get:function(){ return VD.get.call(s); },set:function(v){ v=String(v||'').slice(0,5); if(v&&!s.querySelector('option[value="'+v+'"]')){ var o=document.createElement('option'); o.value=o.textContent=v; s.appendChild(o); } VD.set.call(s,v); }}); return s; }
+  function conv(inp){ var st=Math.max(1,Math.round((+inp.getAttribute('step')||60)/60)), s=document.createElement('select');
+    ['id','className','title'].forEach(function(k){ if(inp[k]) s[k]=inp[k]; }); if(inp.getAttribute('aria-label')) s.setAttribute('aria-label',inp.getAttribute('aria-label'));
+    s.innerHTML=opts(st); fix(s); var v=inp.value||inp.getAttribute('value'); s.value=v||''; if(!v) s.selectedIndex=-1; inp.parentNode.replaceChild(s,inp); }
+  window.tsel=function(id,v,st){ return '<select id="'+id+'" class="tsel">'+opts(st||5)+'</select>'; };
+  window.tselFix=function(id,v){ var s=document.getElementById(id); if(s){ fix(s); s.value=v; } };
+  [].slice.call(document.querySelectorAll('input[type=time]')).forEach(conv);
+})();
+</script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i);};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-var API='https://api.opap.gr/draws/v3.0/1100', HN=10;
+var API='https://api.opap.gr/draws/v3.0/1100', HN=+(lsGet('vb_hn')||10); if(!(HN>=1&&HN<=200)) HN=10;
 var K=+(lsGet('vb_k')||9); if(!(K>=1&&K<=12)) K=9;
 var PAYS={1:{1:1.25},2:{1:0.5,2:2.5},3:{2:1.25,3:12.5},4:{2:0.5,3:2,4:50},5:{3:1,4:10,5:225},6:{3:0.5,4:3.5,5:25,6:800},7:{3:0.5,4:1.5,5:10,6:50,7:2500},8:{4:1,5:5,6:25,7:500,8:7500},9:{4:0.5,5:2.5,6:12.5,7:100,8:2000,9:20000},10:{0:1,5:1,6:10,7:40,8:250,9:5000,10:50000},11:{0:1,5:0.5,6:5,7:25,8:125,9:750,10:7500,11:250000},12:{0:2,6:2.5,7:12.5,8:75,9:500,10:1250,11:12500,12:500000}};
 var PAY=PAYS[K];
@@ -312,6 +327,7 @@ $('vAuto').onchange=function(){ AUTO=this.checked; lsSet('vb_auto',AUTO?'1':'0')
 $('vDay').onchange=function(){ if(this.value){ SEL=null; setDay(this.value); } };
 $('vCal').onclick=runCal;
 $('vMode').onclick=function(){ LEARN=!LEARN; lsSet('vb_learn',LEARN?'1':'0'); renderAll(); };
+$('vHN').value=HN; $('vHN').onchange=function(){ var v=Math.round(+this.value); HN=v>=1&&v<=200?v:10; this.value=HN; lsSet('vb_hn',String(HN)); renderAll(); $('calInfo').innerHTML+='<br>🔙 Άλλαξαν οι προηγούμενες κληρώσεις σε '+HN+'· πάτα «Βαθμονόμηση τώρα» για βάρη που ταιριάζουν.'; };
 $('vEta').value=ETA; $('vEta').onchange=function(){ var v=parseFloat(this.value); ETA=isFinite(v)&&v>0?v:0.5; lsSet('vb_eta',String(ETA)); renderAll(); };
 $('vZero').onclick=function(){ for(var i=0;i<=80;i++) W[i]=0; ALPHA=1; saveW(); renderW(); renderAll(); };
 $('wgrid').addEventListener('change',function(e){ var n=+e.target.dataset.n; if(!n) return; var v=parseFloat(e.target.value); W[n]=isFinite(v)?v:0; saveW(); e.target.parentNode.className='wc'+(W[n]>0?' pos':W[n]<0?' neg':''); renderAll(); });

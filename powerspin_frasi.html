@@ -126,9 +126,23 @@ table.grid td.n{text-align:left;white-space:nowrap}
 
   <footer>
     <div><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα</div>
-    <div id="appVer">έκδοση v44 · 17/11/2026 · <a href="index.html" style="color:inherit">🏠 Αρχική</a> · <a href="general.html" style="color:inherit">🗂️ General</a></div>
+    <div id="appVer">έκδοση v132 · 05/12/2026 · <a href="index.html" style="color:inherit">🏠 Αρχική</a> · <a href="general.html" style="color:inherit">🗂️ General</a></div>
   </footer>
 </div>
+<script>
+/* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
+(function(){
+  var VD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  function opts(st){ var h=''; for(var m=0;m<1440;m+=st){ var v=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2); h+='<option value="'+v+'">'+v+'</option>'; } return h; }
+  function fix(s){ Object.defineProperty(s,'value',{configurable:true,get:function(){ return VD.get.call(s); },set:function(v){ v=String(v||'').slice(0,5); if(v&&!s.querySelector('option[value="'+v+'"]')){ var o=document.createElement('option'); o.value=o.textContent=v; s.appendChild(o); } VD.set.call(s,v); }}); return s; }
+  function conv(inp){ var st=Math.max(1,Math.round((+inp.getAttribute('step')||60)/60)), s=document.createElement('select');
+    ['id','className','title'].forEach(function(k){ if(inp[k]) s[k]=inp[k]; }); if(inp.getAttribute('aria-label')) s.setAttribute('aria-label',inp.getAttribute('aria-label'));
+    s.innerHTML=opts(st); fix(s); var v=inp.value||inp.getAttribute('value'); s.value=v||''; if(!v) s.selectedIndex=-1; inp.parentNode.replaceChild(s,inp); }
+  window.tsel=function(id,v,st){ return '<select id="'+id+'" class="tsel">'+opts(st||5)+'</select>'; };
+  window.tselFix=function(id,v){ var s=document.getElementById(id); if(s){ fix(s); s.value=v; } };
+  [].slice.call(document.querySelectorAll('input[type=time]')).forEach(conv);
+})();
+</script>
 <script>
 var $=function(i){return document.getElementById(i);};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
