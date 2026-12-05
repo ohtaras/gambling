@@ -118,6 +118,7 @@ input{font:inherit;font-size:14.5px;border-radius:10px;border:1px solid var(--li
 
 .wgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 .wc{display:flex;flex-direction:column;align-items:center;background:var(--cell);border-radius:7px;padding:3px 1px;font-size:11.5px;min-width:0;font-weight:800;color:#b9dde3}
+.wc input:disabled{opacity:1;color:var(--text);-webkit-text-fill-color:var(--text)}
 .wc input{width:100%;padding:3px 0;font-size:10px;letter-spacing:-.4px;text-align:center;border-radius:6px;-moz-appearance:textfield}
 .wc input::-webkit-outer-spin-button,.wc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sgrid .wc{background:var(--bg2);color:#b9dde3}
@@ -176,7 +177,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <h2>🎛️ Βάρη αριθμών</h2>
     <div class="row"><label class="f">🌡️ Θερμοκρασία (βάρος για κάθε φορά που βγήκε)<input type="number" id="vAlpha" step="0.5" style="width:110px"></label>
       <label class="f">🔙 Στις πόσες προηγούμενες κληρώσεις<input type="number" id="vHN" min="1" max="200" step="1" style="width:110px"></label></div>
-    <div class="muted" style="margin:6px 0">Άλλαξε όποιο βάρος θέλεις· η πρόβλεψη και τα αποτελέσματα ξαναϋπολογίζονται αμέσως. Μεγαλύτερο βάρος = πιο εύκολα μπαίνει στην πρόβλεψη.</div>
+    <div class="muted" id="wnote" style="margin:6px 0"></div>
     <div id="wgrid" class="wgrid"></div>
   </div>
 
@@ -190,7 +191,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v137 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v138 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -305,12 +306,16 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
     sh+='<div class="wc sc'+cl+(hit?' hit':'')+'"><span>'+n+'</span><b>'+String(Math.round(sc*10)/10).replace('.',',')+'</b><small>('+String(wv[n]).replace('.',',')+')</small></div>'; }
   hh+=sh+'</div>';
   hh+=dr?'<div style="margin-top:4px">Βγήκαν <b>'+c+'/'+K+'</b>'+(PAY[c]?' · κέρδος <b style="color:var(--grn)">'+eur(PAY[c])+'</b>':'')+'</div>':'<div class="muted" style="color:var(--gold)">Δεν έχει γίνει ακόμα· η πρόβλεψη για αυτή την κλήρωση.</div>';
-  $('view').innerHTML=hh; $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
+  $('view').innerHTML=hh; if(MODE==='roll') renderW(); $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function renderList(){ var sp=splitDay(), f=mins(FROM), t=mins(TO), rows=sp.all.slice().reverse().map(function(id){ var d=D[id], h=heat(id); if(!h||!wFor(id)) return '';
     var p=top9(h,wFor(id),ALPHA).slice().sort(function(a,b){return a-b;}), dr=valid(d)?d.winningNumbers.list:null, c=dr?hitsOf(p,dr):null, m=mins(hm(d.drawTime)), inA=m>=f&&m<t;
     return '<tr class="go" data-id="'+id+'"><td>'+(MODE==='roll'?'🔁':inA?'🌅':'☀️')+' '+hm(d.drawTime)+'</td><td class="nums">'+p.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</td><td class="c"><b'+(dr&&good(c)?' style="color:var(--grn)"':'')+'>'+(dr?c+'/'+K:'⏳')+'</b></td></tr>'; }).join('');
   $('list').innerHTML='<h2>🗒️ Όλες οι κληρώσεις της μέρας</h2><div style="overflow-x:auto"><table>'+rows+'</table></div><div class="muted">🌅 = κληρώσεις βαθμονόμησης · ☀️ = υπόλοιπη μέρα· πάτα μια γραμμή για να τη δεις στον πίνακα.</div>'; }
-function renderW(){ var h=''; for(var n=1;n<=80;n++){ var v=W[n]; h+='<label class="wc'+(v>0?' pos':v<0?' neg':'')+'"><span>'+n+'</span><input type="number" step="0.5" data-n="'+n+'" value="'+v+'"></label>'; } $('wgrid').innerHTML=h; $('vAlpha').value=ALPHA; }
+function renderW(){ var ro=MODE==='roll', id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), wv=ro?RW[id]:W, h='';
+  $('wnote').innerHTML=ro?(wv?'🔁 Βάρη της κλήρωσης <b>#'+id+(D[id]&&D[id].drawTime?' · '+hm(D[id].drawTime):'')+'</b>, όπως τα βρήκε η βαθμονόμηση σε όλες τις κληρώσεις της μέρας πριν από αυτήν. Αλλάζουν σε κάθε κλήρωση· εδώ μόνο τα βλέπεις (για να τα αλλάξεις με το χέρι γύρνα σε «Μόνο βαθμονόμηση»).':'⏳ Υπολογίζονται τα βάρη αυτής της κλήρωσης…'):'Άλλαξε όποιο βάρος θέλεις· η πρόβλεψη και τα αποτελέσματα ξαναϋπολογίζονται αμέσως. Μεγαλύτερο βάρος = πιο εύκολα μπαίνει στην πρόβλεψη.';
+  if(!wv){ $('wgrid').innerHTML=''; return; }
+  for(var n=1;n<=80;n++){ var v=Math.round(wv[n]*2)/2; h+='<label class="wc'+(v>0?' pos':v<0?' neg':'')+'"><span>'+n+'</span><input type="number" step="0.5" data-n="'+n+'" value="'+v+'"'+(ro?' disabled':'')+'></label>'; }
+  $('wgrid').innerHTML=h; $('vAlpha').value=ALPHA; }
 /* ---------- 🧠 μάθηση: μετά το διάστημα τα βάρη συνεχίζουν να μαθαίνουν από κάθε νέα κλήρωση ----------
    όποιος ήταν στην πρόβλεψη και δεν βγήκε: βάρος − ρυθμός · όποιος βγήκε και δεν ήταν στην πρόβλεψη: βάρος + ρυθμός × K/20 */
 var MODE=lsGet('vb_mode')||(lsGet('vb_learn')==='1'?'learn':'cal'); if(['cal','learn','roll'].indexOf(MODE)<0) MODE='cal'; var LEARN=MODE==='learn', ETA=parseFloat(lsGet('vb_eta')); if(!isFinite(ETA)||ETA<=0) ETA=0.5;
@@ -367,7 +372,7 @@ $('vTo').onchange=function(){ TO=this.value||'08:00'; lsSet('vb_to',TO); renderA
 $('vAuto').onchange=function(){ AUTO=this.checked; lsSet('vb_auto',AUTO?'1':'0'); maybeAuto(); };
 $('vDay').onchange=function(){ if(this.value){ SEL=null; setDay(this.value); } };
 $('vCal').onclick=runCal;
-$('vMode').onclick=function(){ MODE=MODE==='cal'?'learn':MODE==='learn'?'roll':'cal'; LEARN=MODE==='learn'; lsSet('vb_mode',MODE); if(MODE!=='roll') $('calInfo').innerHTML=lsGet('vb_calinfo'+sfx(K))||''; renderAll(); };
+$('vMode').onclick=function(){ MODE=MODE==='cal'?'learn':MODE==='learn'?'roll':'cal'; setTimeout(renderW,0); LEARN=MODE==='learn'; lsSet('vb_mode',MODE); if(MODE!=='roll') $('calInfo').innerHTML=lsGet('vb_calinfo'+sfx(K))||''; renderAll(); };
 $('vRIT').value=RIT; $('vRIT').onchange=function(){ var v=Math.round(+this.value); RIT=v>=50&&v<=5000?v:200; this.value=RIT; lsSet('vb_rit2',String(RIT)); renderAll(); };
 $('vHN').value=HN; $('vHN').onchange=function(){ var v=Math.round(+this.value); HN=v>=1&&v<=200?v:10; this.value=HN; lsSet('vb_hn',String(HN)); renderAll(); $('calInfo').innerHTML+='<br>🔙 Άλλαξαν οι προηγούμενες κληρώσεις σε '+HN+'· πάτα «Βαθμονόμηση τώρα» για βάρη που ταιριάζουν.'; };
 $('vEta').value=ETA; $('vEta').onchange=function(){ var v=parseFloat(this.value); ETA=isFinite(v)&&v>0?v:0.5; lsSet('vb_eta',String(ETA)); renderAll(); };
