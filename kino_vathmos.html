@@ -150,7 +150,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <h2>📅 Μέρα και βαθμονόμηση</h2>
     <div class="row">
       <label class="f">🔢 Πόσοι αριθμοί<select id="vK"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
-      <label class="f">🎯 Στόχος<select id="vGoal"><option value="win">Μέγιστα κέρδη</option><option value="hits">Μέγιστες επιτυχίες</option></select></label>
+      <label class="f">🎯 Στόχος<select id="vGoal"><option value="full">Μέγιστα «όλα σωστά» (π.χ. 6/6)</option><option value="win">Μέγιστα κέρδη</option><option value="hits">Μέγιστες επιτυχίες</option></select></label>
       <label class="f">Μέρα<input type="date" id="vDay"></label>
       <span id="winRow" style="display:contents"><label class="f">Βαθμονόμηση από<input type="time" id="vFrom" step="300"></label>
       <label class="f">έως<input type="time" id="vTo" step="300"></label></span>
@@ -194,7 +194,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v140 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v141 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -270,8 +270,8 @@ function hashStr(x){ var h=2166136261; for(var i=0;i<x.length;i++){ h^=x.charCod
 function calibrate(ids,done){ if(CALRUN) CALRUN.stop=true;
   var rows=ids.map(function(id){ var h=heat(id); if(!h) return null; var z=new Uint8Array(81); D[id].winningNumbers.list.forEach(function(n){ z[n]=1; }); return {h:h,z:z}; }).filter(Boolean);
   if(!rows.length){ done&&done(); return; }
-  function score(w,al){ var tot=0, win=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,al), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; }
-    return GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
+  function score(w,al){ var tot=0, win=0, full=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,al), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; if(c===K) full++; }
+    return GOAL==='full'?full*1e9+(K>1?(tot*1000):0)+Math.round(win):GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
   var R=mulberry(hashStr(ids[0]+'|'+ids.length+'|'+K+'|'+GOAL)), run={stop:false}; CALRUN=run;
   var ROUNDS=4, PER=5000, round=0, it=0, steps=[0.5,1,2,4,-0.5,-1,-2,-4];
   var w, al, cur, bestW=null, bestA=1, best=-1;
@@ -285,7 +285,7 @@ function calibrate(ids,done){ if(CALRUN) CALRUN.stop=true;
       if(!CURVE&&R()<0.04){ var na=Math.max(0,al+steps[Math.floor(R()*8)]*0.5), sc=score(w,na); if(sc>=cur){ cur=sc; al=na; } continue; }
       var n=1+Math.floor(R()*80), old=w[n]; w[n]=old+steps[Math.floor(R()*8)]; var s2=score(w,al); if(s2>=cur) cur=s2; else w[n]=old; }
     var shown=Math.max(best,cur);
-    $('calInfo').innerHTML='⚖️ Βαθμονόμηση… '+Math.round(100*(round*PER+it)/(ROUNDS*PER))+'% · '+(GOAL==='win'?'κέρδη στο διάστημα: <b>'+eur(Math.floor(shown/1000)/100)+'</b>':'επιτυχίες στο διάστημα: <b>'+Math.floor(shown/1e6)+'</b>');
+    $('calInfo').innerHTML='⚖️ Βαθμονόμηση… '+Math.round(100*(round*PER+it)/(ROUNDS*PER))+'% · '+(GOAL==='full'?K+'/'+K+' στο διάστημα: <b>'+Math.floor(shown/1e9)+'</b>':GOAL==='win'?'κέρδη στο διάστημα: <b>'+eur(Math.floor(shown/1000)/100)+'</b>':'επιτυχίες στο διάστημα: <b>'+Math.floor(shown/1e6)+'</b>');
     if(round<ROUNDS) setTimeout(chunk,0); else { CALRUN=null; W=bestW.map(function(x){ return Math.round(x*2)/2; }); ALPHA=bestA; if(CURVE){ F=bestF.map(function(x){ return Math.round(x*2)/2; }); saveF(); renderF(); } saveW(); done&&done(); } }
   chunk(); }
 
@@ -348,7 +348,7 @@ function rowOf(j){ var r=ROWC[j]; if(r) return r; var d=D[j]; if(!valid(d)) retu
 function rollRows(id){ var rows=[], first=dayIds(athDate(D[id].drawTime))[0]; for(var j=first;j<id;j++){ var r=rowOf(j); if(r) rows.push(r); } return rows; }
 function rollFit(id,w0){ var rows=rollRows(id); if(rows.length<1) return null; var w=w0.slice(0,81); if(CURVE) w=w.concat(w0.length>81?w0.slice(81):F.slice());
   var R=mulberry(id*7+K), steps=[0.5,1,2,-0.5,-1,-2];
-  function score(w){ var tot=0, win=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,ALPHA), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; } return GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
+  function score(w){ var tot=0, win=0, full=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,ALPHA), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; if(c===K) full++; } return GOAL==='full'?full*1e9+tot*1000+Math.round(win):GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
   var cur=score(w);
   for(var it=0;it<RIT;it++){ var n=CURVE&&R()<0.15?81+Math.floor(R()*(CAP+1)):1+Math.floor(R()*80), old=w[n]; w[n]=old+steps[Math.floor(R()*6)]; var s2=score(w); if(s2>=cur) cur=s2; else w[n]=old; }
   var tot=0; rows.forEach(function(r){ var p=top9(r.h,w,ALPHA); for(var i=0;i<K;i++) if(r.z[p[i]]) tot++; });
@@ -361,7 +361,7 @@ function rollStart(){ if(MODE!=='roll'||!DAY) return; var key=[DAY,K,GOAL,RIT,HN
     while(todo.length&&Date.now()-t0<50){ var id=todo.shift(), prev=RW[id-1]?RW[id-1]:new Array(81).fill(0), r=rollFit(id,prev); if(r){ RW[id]=r.w; RFIT[id]=r.fit; } done++; }
     $('calInfo').innerHTML='🔁 Βαθμονόμηση σε κάθε κλήρωση… <b>'+done+'</b> / '+(done+todo.length);
     if(done%25===0||!todo.length) renderAll(true);
-    if(todo.length) setTimeout(chunk,0); else { RRUN=null; try{ var rw={}; Object.keys(RW).forEach(function(k){ rw[k]=RW[k].map(function(x){ return Math.round(x*2)/2; }); }); lsSet('vb_rw',JSON.stringify({key:RKEY,w:rw,f:RFIT})); }catch(e){} $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε σε όλες τις κληρώσεις της μέρας πριν από αυτήν, από τις 00:00 ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
+    if(todo.length) setTimeout(chunk,0); else { RRUN=null; try{ var rw={}; Object.keys(RW).forEach(function(k){ rw[k]=RW[k].map(function(x){ return Math.round(x*2)/2; }); }); lsSet('vb_rw',JSON.stringify({key:RKEY,w:rw,f:RFIT})); }catch(e){} $('calInfo').innerHTML='✓ 🔁 Κάθε κλήρωση βαθμονομήθηκε σε όλες τις κληρώσεις της μέρας πριν από αυτήν, από τις 00:00 ('+RIT+' δοκιμές η καθεμιά, στόχος '+(GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+').'; renderAll(true); } }
   chunk(); }
 function wFor(id){ if(MODE==='roll') return RW[id]||null; return LEARN&&LW[id]?LW[id]:W; }
 function renderF(){ var box=$('curveBox'); if(!CURVE){ box.style.display='none'; return; } box.style.display=''; var rid=SEL||(ACTIVE?ACTIVE.drawId:LATEST), ro=MODE==='roll', FF=ro&&RW[rid]&&RW[rid].length>81?RW[rid].slice(81).map(function(x){ return Math.round(x*2)/2; }):F;
@@ -382,7 +382,7 @@ function loadDay(ad){ $('dot').classList.add('busy'); return Promise.all([day(ad
 function setDay(ad){ DAY=ad; $('vDay').value=ad; return loadDay(ad).then(function(){ maybeAuto(); renderAll(); }); }
 function maybeAuto(){ if(!AUTO||DAY!==athDate(Date.now())||CALDAY===DAY) return; var sp=splitDay(); var nowm=mins(hm(Date.now()));
   if(nowm<mins(TO)||!sp.A.length) return; CALDAY=DAY; lsSet('vb_calday'+sfx(K),DAY); runCal(); }
-function runCal(){ var sp=splitDay(); $('vCal').disabled=true; calibrate(sp.A,function(){ $('vCal').disabled=false; renderW(); var a=evalSet(sp.A); $('calInfo').innerHTML='✓ ('+K+' αριθμοί) Βαθμονομήθηκε στις '+sp.A.length+' κληρώσεις '+FROM+'–'+TO+' της '+DAY.split('-').reverse().join('/')+' · στόχος: '+(GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+' · διάστημα: κέρδη <b>'+eur(a.win)+'</b> ('+(a.win-a.n*0.5>=0?'+':'')+eur(a.win-a.n*0.5)+'), <b>'+f1(a.avg)+'/'+K+'</b> μέσος όρος'; lsSet('vb_calinfo'+sfx(K),$('calInfo').innerHTML); renderAll(); }); }
+function runCal(){ var sp=splitDay(); $('vCal').disabled=true; calibrate(sp.A,function(){ $('vCal').disabled=false; renderW(); var a=evalSet(sp.A); $('calInfo').innerHTML='✓ ('+K+' αριθμοί) Βαθμονομήθηκε στις '+sp.A.length+' κληρώσεις '+FROM+'–'+TO+' της '+DAY.split('-').reverse().join('/')+' · στόχος: '+(GOAL==='full'?'μέγιστα '+K+'/'+K:GOAL==='win'?'μέγιστα κέρδη':'μέγιστες επιτυχίες')+' · διάστημα: κέρδη <b>'+eur(a.win)+'</b> ('+(a.win-a.n*0.5>=0?'+':'')+eur(a.win-a.n*0.5)+'), <b>'+f1(a.avg)+'/'+K+'</b> μέσος όρος, '+K+'/'+K+': <b>'+a.dist[K]+'</b>'; lsSet('vb_calinfo'+sfx(K),$('calInfo').innerHTML); renderAll(); }); }
 
 /* ---------- επιλογές ---------- */
 $('vGoal').value=GOAL; $('vGoal').onchange=function(){ GOAL=this.value; lsSet('vb_goal',GOAL); };
