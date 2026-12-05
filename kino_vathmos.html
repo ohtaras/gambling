@@ -158,7 +158,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
       <button id="vZero">↺ Μηδέν βάρη</button>
     </div>
     <div class="row" style="margin-top:8px"><button id="vMode">⚖️ Λειτουργία: Μόνο βαθμονόμηση</button></div>
-    <div class="row" id="rollRow" style="margin-top:6px;display:none"><label class="f">🔁 Βαθμονόμηση στις πόσες προηγούμενες<input type="number" id="vRM" min="2" max="200" step="1" style="width:100px"></label><label class="f">Δοκιμές ανά κλήρωση<input type="number" id="vRIT" min="50" max="5000" step="50" style="width:100px"></label>
+    <div class="row" id="rollRow" style="margin-top:6px;display:none"><label class="f">🔁 Βαθμονόμηση στις πόσες προηγούμενες<input type="number" id="vRM" min="1" max="200" step="1" style="width:100px"></label><label class="f">Δοκιμές ανά κλήρωση<input type="number" id="vRIT" min="50" max="5000" step="50" style="width:100px"></label>
       <span class="muted" style="max-width:420px">Χωρίς διάστημα ωρών: σε κάθε κλήρωση τα βάρη βαθμονομούνται στις προηγούμενες κληρώσεις (π.χ. 20) και παίζουν την επόμενη. Υπολογίζεται στα παρασκήνια· περισσότερες δοκιμές = πιο αργά.</span></div>
     <div class="row" id="etaRow" style="margin-top:6px;display:none"><label class="f">🧠 Ρυθμός μάθησης<input type="number" id="vEta" step="0.1" min="0.1" style="width:100px"></label>
       <span class="muted" style="max-width:420px">Μετά το διάστημα, σε κάθε νέα κλήρωση: όποιος ήταν στην πρόβλεψη και δεν βγήκε χάνει βάρος, όποιος βγήκε χωρίς να είναι στην πρόβλεψη κερδίζει.</span></div>
@@ -190,7 +190,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
   </div>
 
   <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v135 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v136 · 05/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_epomenes.html">🎨 Τι ακολούθησε</a></footer>
 </div>
 <script>
 /* ώρες σε 24ωρη μορφή: κάθε πεδίο ώρας γίνεται λίστα 00:00 … 23:55 */
@@ -322,11 +322,11 @@ function buildLearn(){ LW={}; if(!LEARN||!DAY) return; var sp=splitDay(), cur=W.
     pr.forEach(function(n){ if(!z[n]) cur[n]-=ETA; }); d.winningNumbers.list.forEach(function(n){ if(pr.indexOf(n)<0) cur[n]+=ETA*K/20; }); }); }
 /* ---------- 🔁 βαθμονόμηση σε κάθε κλήρωση: για κάθε κλήρωση τα βάρη βαθμονομούνται στις M προηγούμενες
    (χωρίς διάστημα ωρών), ξεκινώντας από τα βάρη της προηγούμενης κλήρωσης· υπολογίζεται στα παρασκήνια ---------- */
-var RM=+(lsGet('vb_rm')||20); if(!(RM>=2&&RM<=200)) RM=20;
+var RM=+(lsGet('vb_rm')||20); if(!(RM>=1&&RM<=200)) RM=20;
 var RIT=+(lsGet('vb_rit')||400); if(!(RIT>=50&&RIT<=5000)) RIT=400;
 var RW={}, RFIT={}, RKEY='', RRUN=null;
 function rollRows(id){ var rows=[]; for(var j=id-RM;j<id;j++){ var d=D[j]; if(!valid(d)) continue; var h=heat(j); if(!h) continue; var z=new Uint8Array(81); d.winningNumbers.list.forEach(function(n){ z[n]=1; }); rows.push({h:h,z:z}); } return rows; }
-function rollFit(id,w0){ var rows=rollRows(id); if(rows.length<2) return null; var w=w0.slice(), R=mulberry(id*7+K), steps=[0.5,1,2,-0.5,-1,-2];
+function rollFit(id,w0){ var rows=rollRows(id); if(rows.length<1) return null; var w=w0.slice(), R=mulberry(id*7+K), steps=[0.5,1,2,-0.5,-1,-2];
   function score(w){ var tot=0, win=0; for(var r=0;r<rows.length;r++){ var p=top9(rows[r].h,w,ALPHA), c=0; for(var i=0;i<K;i++) if(rows[r].z[p[i]]) c++; tot+=c; win+=PAY[c]||0; } return GOAL==='win'?Math.round(win*100)*1000+tot:tot*1e6+Math.round(win*100); }
   var cur=score(w);
   for(var it=0;it<RIT;it++){ var n=1+Math.floor(R()*80), old=w[n]; w[n]=old+steps[Math.floor(R()*6)]; var s2=score(w); if(s2>=cur) cur=s2; else w[n]=old; }
@@ -365,7 +365,7 @@ $('vAuto').onchange=function(){ AUTO=this.checked; lsSet('vb_auto',AUTO?'1':'0')
 $('vDay').onchange=function(){ if(this.value){ SEL=null; setDay(this.value); } };
 $('vCal').onclick=runCal;
 $('vMode').onclick=function(){ MODE=MODE==='cal'?'learn':MODE==='learn'?'roll':'cal'; LEARN=MODE==='learn'; lsSet('vb_mode',MODE); if(MODE!=='roll') $('calInfo').innerHTML=lsGet('vb_calinfo'+sfx(K))||''; renderAll(); };
-$('vRM').value=RM; $('vRM').onchange=function(){ var v=Math.round(+this.value); RM=v>=2&&v<=200?v:20; this.value=RM; lsSet('vb_rm',String(RM)); renderAll(); };
+$('vRM').value=RM; $('vRM').onchange=function(){ var v=Math.round(+this.value); RM=v>=1&&v<=200?v:20; this.value=RM; lsSet('vb_rm',String(RM)); renderAll(); };
 $('vRIT').value=RIT; $('vRIT').onchange=function(){ var v=Math.round(+this.value); RIT=v>=50&&v<=5000?v:400; this.value=RIT; lsSet('vb_rit',String(RIT)); renderAll(); };
 $('vHN').value=HN; $('vHN').onchange=function(){ var v=Math.round(+this.value); HN=v>=1&&v<=200?v:10; this.value=HN; lsSet('vb_hn',String(HN)); renderAll(); $('calInfo').innerHTML+='<br>🔙 Άλλαξαν οι προηγούμενες κληρώσεις σε '+HN+'· πάτα «Βαθμονόμηση τώρα» για βάρη που ταιριάζουν.'; };
 $('vEta').value=ETA; $('vEta').onchange=function(){ var v=parseFloat(this.value); ETA=isFinite(v)&&v>0?v:0.5; lsSet('vb_eta',String(ETA)); renderAll(); };
