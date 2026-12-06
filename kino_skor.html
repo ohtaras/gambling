@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10 → 5 ΚΙΝΟ</title>
+<title>Σκορ ΚΙΝΟ</title>
 <style>
 :root{
   --bg:#071a21; --bg2:#0c2a33; --board:#1d4757; --board2:#163a47; --cell:#24586b; --line:#2e6a80;
@@ -121,6 +121,7 @@ table{width:100%;border-collapse:collapse} td,th{padding:5px 4px;text-align:left
 tr.go{cursor:pointer;border-top:1px solid var(--line)}
 tr.best td{color:var(--gold)}
 .sgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}
+.sgrid.big div{padding:6px 1px;font-size:13px;color:#fff} .sgrid.big div b{font-size:12px;color:#fff} .sgrid.big div small{font-size:9px;opacity:.75;font-weight:600}
 .sgrid div{display:flex;flex-direction:column;align-items:center;background:var(--bg2);border-radius:7px;padding:3px 1px;font-size:11.5px;font-weight:800;color:#b9dde3}
 .sgrid div b{font-size:11px;color:var(--text)}
 .sgrid div.in{box-shadow:inset 0 0 0 2px var(--gold);background:#3a3410}
@@ -130,37 +131,28 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
 </head>
 <body>
 <div class="wrap">
-  <header><img src="img/allwyn.png" alt=""><h1>🔟 → 5️⃣ Βαθμονόμηση τελευταίων κληρώσεων</h1></header>
-  <p class="lead">Σε κάθε κλήρωση βαθμονομούνται οι αριθμοί στις <b>τελευταίες κληρώσεις</b> (3 έως 50, προεπιλογή 13) και βγαίνει η <b>πεντάδα</b> για την επόμενη. Ο τρόπος βαθμονόμησης είναι αυτός που, σε έλεγχο 300.000 κληρώσεων του παρελθόντος, έπιασε τα <b>περισσότερα 5/5</b>.</p>
+  <header><img src="img/allwyn.png" alt=""><h1>🌡️ Σκορ αριθμών ΚΙΝΟ</h1></header>
+  <p class="lead">Ο πίνακας δείχνει το <b>σκορ κάθε αριθμού</b> για την επόμενη κλήρωση, όπως βγαίνει από τη βαθμονόμηση στις τελευταίες κληρώσεις. Όσο πιο έντονο το χρώμα, τόσο μεγαλύτερο το σκορ.</p>
 
   <div class="card"><div class="st"><span class="dot" id="dot"></span><span id="st">Φόρτωση…</span></div></div>
 
   <div class="card" id="view"><h2>🎯 Πρόβλεψη</h2><div class="muted">Φόρτωση…</div></div>
 
-  <div class="card" id="res"><h2>📊 Η μέρα</h2><div class="muted">Φόρτωση…</div></div>
 
-  <div class="card" id="list"><h2>🗒️ Όλες οι κληρώσεις της μέρας</h2><div class="muted">Φόρτωση…</div></div>
 
   <div class="card" id="ctl"><h2>⚙️ Ρυθμίσεις</h2><div class="row"><label class="f">Μέρα<input type="date" id="vDay"></label>
     <label class="f">🔙 Τελευταίες κληρώσεις<select id="vWN"></select></label>
     <label class="f">⚖️ Τρόπος<select id="vM"><option value="dec0.9">Φθίνουσα 0,9 (1 · 0,9 · 0,81 …)</option><option value="dec0.8">Φθίνουσα 0,8</option><option value="dec0.7">Φθίνουσα 0,7</option><option value="dec0.5">Φθίνουσα 0,5</option><option value="hot">Πιο συχνοί</option><option value="cold">Πιο σπάνιοι</option></select></label></div>
-    <div class="muted" style="margin-top:6px">Προεπιλογή ο νικητής του ελέγχου: <b>φθίνουσα 0,9 στις 13 τελευταίες</b>.</div></div>
+    </div>
 
-  <div class="card" id="algo">
-    <h2>🏆 Ποιος τρόπος και πόσες κληρώσεις κερδίζουν</h2>
-    <div class="muted">Δοκιμάστηκαν <b>288 συνδυασμοί</b>: 3 έως 50 τελευταίες κληρώσεις × 6 τρόποι, στις <b>300.000</b> πιο πρόσφατες κληρώσεις (πεντάδα στην επόμενη κάθε φορά). Οι 10 καλύτεροι, και πώς πήγαν οι ίδιοι σε <b>άλλες 300.000</b> παλιότερες κληρώσεις που δεν είχαν «δει»:</div>
-    <div style="overflow-x:auto"><table><tr><th>Τρόπος</th><th class="c">Τελευταίες</th><th class="c">5/5 πρόσφατες</th><th class="c">5/5 παλιότερες</th></tr><tr class="best"><td>🏆 φθίνουσα 0,9</td><td class="c">13</td><td class="c"><b>222</b></td><td class="c"><b>182</b></td></tr><tr><td>φθίνουσα 0,8</td><td class="c">8</td><td class="c"><b>221</b></td><td class="c"><b>173</b></td></tr><tr><td>πιο συχνοί</td><td class="c">23</td><td class="c"><b>218</b></td><td class="c"><b>173</b></td></tr><tr><td>φθίνουσα 0,9</td><td class="c">10</td><td class="c"><b>217</b></td><td class="c"><b>206</b></td></tr><tr><td>φθίνουσα 0,5</td><td class="c">4</td><td class="c"><b>216</b></td><td class="c"><b>175</b></td></tr><tr><td>φθίνουσα 0,9</td><td class="c">29</td><td class="c"><b>215</b></td><td class="c"><b>175</b></td></tr><tr><td>πιο σπάνιοι</td><td class="c">20</td><td class="c"><b>215</b></td><td class="c"><b>206</b></td></tr><tr><td>φθίνουσα 0,9</td><td class="c">3</td><td class="c"><b>214</b></td><td class="c"><b>163</b></td></tr><tr><td>φθίνουσα 0,8</td><td class="c">17</td><td class="c"><b>214</b></td><td class="c"><b>193</b></td></tr><tr><td>φθίνουσα 0,8</td><td class="c">3</td><td class="c"><b>214</b></td><td class="c"><b>163</b></td></tr></table></div>
-    <div class="muted" style="margin-top:6px">Η τύχη δίνει περίπου <b>193</b> φορές 5/5 σε 300.000 κληρώσεις (συνήθως από 165 έως 221). Οι 10 «νικητές» των πρόσφατων έφεραν στις παλιότερες κατά μέσο όρο <b>181</b> — ούτε καν το επίπεδο της τύχης. Όταν δοκιμάζεις 288 συνδυασμούς, κάποιοι βγαίνουν ψηλά από σύμπτωση· σε νέες κληρώσεις η σύμπτωση δεν επαναλαμβάνεται.<br><b>Φθίνουσα 0,9</b> = κάθε αριθμός παίρνει 1 για την αμέσως προηγούμενη κλήρωση που βγήκε, 0,9 για την προ-προηγούμενη, 0,81 για την πιο πριν κ.ο.κ.· η πεντάδα = οι 5 με το μεγαλύτερο σκορ.</div>
-  </div>
-
-  <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v149 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+    <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v150 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i);};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-var API='https://api.opap.gr/draws/v3.0/1100', WN=+(lsGet('dk_wn')||13), K=5, METH=lsGet('dk_m')||'dec0.9', DEC=0.8, PAY={3:1,4:10,5:225};
+var API='https://api.opap.gr/draws/v3.0/1100', WN=+(lsGet('sk_wn')||13), K=5, METH=lsGet('sk_m')||'dec0.9', DEC=0.8, PAY={3:1,4:10,5:225};
 var D={}, DAYS={}, LATEST=0, ACTIVE=null, SEL=null, DAY=null;
 function hm(ms){return new Intl.DateTimeFormat('el-GR',{timeZone:'Europe/Athens',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms));}
 function athDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));}
@@ -186,14 +178,14 @@ function pick(sc){ var a=[]; for(var n=1;n<=80;n++) a.push(n); a.sort(function(x
 function dayIds(ad){ return Object.keys(D).map(Number).filter(function(id){ return D[id].drawTime&&athDate(D[id].drawTime)===ad; }).sort(function(a,b){return a-b;}); }
 
 function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d) return; var sc=scores(id);
-  var h='<h2>🎯 Πρόβλεψη · #'+id+' · '+(d.drawTime?fday(d.drawTime)+' · '+hm(d.drawTime):'')+'</h2>';
+  var h='<h2>🌡️ Σκορ για την κλήρωση #'+id+' · '+(d.drawTime?fday(d.drawTime)+' · '+hm(d.drawTime):'')+'</h2>';
   if(!sc){ $('view').innerHTML=h+'<div class="muted">Λείπουν οι προηγούμενες κληρώσεις.</div>'; return; }
-  var p=pick(sc).sort(function(a,b){return a-b;}), dr=drOf(id), c=dr?p.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
-  if(cut()) h+='<div class="muted" style="color:var(--gold);margin-bottom:6px">🕰️ Βλέπεις τη μέρα όπως ήταν <b>λίγο πριν τις '+hm(d.drawTime)+'</b>· ⏱ = πίσω στο τώρα.</div>';
-  h+='<div class="big nums" style="font-size:26px">'+p.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' &nbsp;')+'</div>';
-  h+=dr?'<div style="margin-top:4px">Βγήκαν <b>'+c+'/5</b>'+(PAY[c]?' · κέρδος <b style="color:var(--grn)">'+eur(PAY[c])+'</b>':'')+'</div>':'<div class="muted" style="color:var(--gold)">Δεν έχει γίνει ακόμα· αυτή είναι η πεντάδα για αυτή την κλήρωση.</div>';
-  h+='<div class="muted" style="margin-top:10px">📈 Σκορ κάθε αριθμού (βαθμονόμηση στις '+WN+' προηγούμενες κληρώσεις)· χρυσό = πεντάδα, κίτρινο = βγήκε.</div><div class="sgrid">';
-  for(var n=1;n<=80;n++) h+='<div class="'+(p.indexOf(n)>=0?'in':'')+(dr&&dr.indexOf(n)>=0?' hit':'')+'"><span>'+n+'</span><b>'+(sc[n]?f2(sc[n]):'·')+'</b></div>';
+  var dr=valid(d)?d.winningNumbers.list:null, mx=0, mn=1e9; for(var n=1;n<=80;n++){ if(sc[n]>mx) mx=sc[n]; if(sc[n]<mn) mn=sc[n]; }
+  var rk=[]; for(var q=1;q<=80;q++) rk.push(q); rk.sort(function(x,y){ return (sc[y]-sc[x])||(x-y); }); var pos={}; rk.forEach(function(n,i){ pos[n]=i+1; });
+  if(cut()) h+='<div class="muted" style="color:var(--gold);margin-bottom:6px">🕰️ Τα σκορ όπως ήταν λίγο πριν τις '+hm(d.drawTime)+'· με κίτρινο περίγραμμα όσοι βγήκαν σε αυτή την κλήρωση.</div>';
+  h+='<div class="muted">Βαθμονόμηση: '+(METH==='hot'?'πιο συχνοί':METH==='cold'?'πιο σπάνιοι':'φθίνουσα '+METH.slice(3).replace('.',','))+' στις '+WN+' προηγούμενες. Μικρός αριθμός κάτω = σειρά (1 = μεγαλύτερο σκορ).</div><div class="sgrid big">';
+  for(var n2=1;n2<=80;n2++){ var t=mx>mn?(sc[n2]-mn)/(mx-mn):0, bg='rgba(255,'+Math.round(200-150*t)+','+Math.round(60-40*t)+','+(0.12+0.75*t).toFixed(2)+')';
+    h+='<div style="background:'+bg+(dr&&dr.indexOf(n2)>=0?';box-shadow:inset 0 0 0 3px var(--yel)':'')+'"><span>'+n2+'</span><b>'+f2(sc[n2])+'</b><small>#'+pos[n2]+'</small></div>'; }
   $('view').innerHTML=h+'</div>'; $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function evalDay(){ var ct=cut(), ids=dayIds(DAY).filter(function(id){ return !ct||id<ct; }), dist=[0,0,0,0,0,0], n=0, win=0;
   ids.forEach(function(id){ var dr=drOf(id), sc=scores(id); if(!dr||!sc) return; var c=pick(sc).filter(function(x){ return dr.indexOf(x)>=0; }).length; dist[c]++; n++; win+=PAY[c]||0; });
@@ -208,7 +200,7 @@ function renderList(){ var ct=cut(), ids=dayIds(DAY).filter(function(id){ return
     var p=pick(sc).sort(function(a,b){return a-b;}), dr=drOf(id), c=dr?p.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
     return '<tr class="go" data-id="'+id+'"><td>'+hm(d.drawTime)+'</td><td class="nums">'+p.map(function(n){ return dr&&dr.indexOf(n)>=0?'<b style="color:var(--yel)">'+n+'</b>':n; }).join(' ')+'</td><td class="c"><b'+(c>=3?' style="color:var(--grn)"':'')+'>'+(dr?c+'/5':'⏳')+'</b></td></tr>'; }).join('');
   $('list').innerHTML='<h2>🗒️ Όλες οι κληρώσεις της μέρας</h2><div style="overflow-x:auto"><table>'+rows+'</table></div><div class="muted">Πάτα μια γραμμή για να πας εκείνη την ώρα.</div>'; }
-function renderAll(){ renderView(); renderRes(); renderList(); status(); }
+function renderAll(){ renderView(); status(); }
 function loadDay(ad){ $('dot').classList.add('busy'); return Promise.all([day(addDays(ad,-1)),day(ad)]).then(function(){ $('dot').classList.remove('busy'); }); }
 function setDay(ad){ DAY=ad; $('vDay').value=ad; return loadDay(ad).then(renderAll); }
 function status(){ var ct=cut(); if(ct&&D[ct]){ $('st').innerHTML='🕰️ <b>Πίσω στον χρόνο:</b> λίγο πριν την κλήρωση #'+ct+' ('+fday(D[ct].drawTime)+' '+hm(D[ct].drawTime)+') · ⏱ για το τώρα'; return; }
@@ -219,12 +211,11 @@ $('fPrev').onclick=function(){ step(-1); }; $('fNext').onclick=function(){ step(
 $('fNow').onclick=function(){ SEL=null; var td=athDate(Date.now()); if(DAY!==td) setDay(td); else renderAll(); };
 (function(){ var h=''; for(var w=3;w<=50;w++) h+='<option value="'+w+'">'+w+'</option>'; $('vWN').innerHTML=h; })();
 $('vWN').value=String(WN); $('vM').value=METH;
-$('vWN').onchange=function(){ WN=+this.value; try{ localStorage.setItem('dk_wn',String(WN)); }catch(e){} renderAll(); };
-$('vM').onchange=function(){ METH=this.value; try{ localStorage.setItem('dk_m',METH); }catch(e){} renderAll(); };
+$('vWN').onchange=function(){ WN=+this.value; try{ localStorage.setItem('sk_wn',String(WN)); }catch(e){} renderAll(); };
+$('vM').onchange=function(){ METH=this.value; try{ localStorage.setItem('sk_m',METH); }catch(e){} renderAll(); };
 $('vDay').onchange=function(){ if(this.value){ SEL=null; setDay(this.value); } };
-$('list').addEventListener('click',function(e){ var tr=e.target.closest('tr.go'); if(!tr) return; SEL=+tr.dataset.id; if(SEL>LATEST) SEL=null; renderAll(); $('view').scrollIntoView({behavior:'smooth'}); });
-document.addEventListener('click',function(e){ var h=e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; c.classList.toggle('closed'); try{ if(c.id) localStorage.setItem('dk_c_'+c.id,c.classList.contains('closed')?'1':'0'); }catch(x){} });
-['view','res','list','ctl','algo'].forEach(function(id){ if(lsGet('dk_c_'+id)==='1') $(id).classList.add('closed'); });
+document.addEventListener('click',function(e){ var h=e.target.closest('.card>h2'); if(!h) return; var c=h.parentNode; c.classList.toggle('closed'); try{ if(c.id) localStorage.setItem('sk_c_'+c.id,c.classList.contains('closed')?'1':'0'); }catch(x){} });
+['view','ctl'].forEach(function(id){ if(lsGet('sk_c_'+id)==='1') $(id).classList.add('closed'); });
 document.body.classList.add('hasbar');
 var tm=null;
 function schedule(){ clearTimeout(tm); var wait=ACTIVE&&ACTIVE.drawTime?Math.max(15000,ACTIVE.drawTime-Date.now()+20000):60000;
