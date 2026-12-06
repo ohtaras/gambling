@@ -121,7 +121,7 @@ table{width:100%;border-collapse:collapse} td,th{padding:5px 4px;text-align:left
 tr.go{cursor:pointer;border-top:1px solid var(--line)}
 tr.best td{color:var(--gold)}
 .sgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}
-.sgrid.big div{padding:6px 1px;font-size:13px;color:#fff} .sgrid.big div b{font-size:12px;color:#fff} .sgrid.big div small{font-size:9px;opacity:.75;font-weight:600}
+.sgrid.big div{padding:6px 1px;font-size:13px;color:#fff} .sgrid.big div span{font-size:14.5px;text-shadow:0 1px 2px rgba(0,0,0,.6)} .sgrid.big div b{font-size:12px;color:#fff} .sgrid.big div small{font-size:9px;opacity:.75;font-weight:600}
 .sgrid div{display:flex;flex-direction:column;align-items:center;background:var(--bg2);border-radius:7px;padding:3px 1px;font-size:11.5px;font-weight:800;color:#b9dde3}
 .sgrid div b{font-size:11px;color:var(--text)}
 .sgrid div.in{box-shadow:inset 0 0 0 2px var(--gold);background:#3a3410}
@@ -146,7 +146,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     </div>
 
     <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v152 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v153 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
@@ -181,16 +181,19 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   var h='<h2>🌡️ Σκορ για την κλήρωση #'+id+' · '+(d.drawTime?fday(d.drawTime)+' · '+hm(d.drawTime):'')+'</h2>';
   if(!sc){ $('view').innerHTML=h+'<div class="muted">Λείπουν οι προηγούμενες κληρώσεις.</div>'; return; }
   var dr=valid(d)?d.winningNumbers.list:null, mx=0, mn=1e9; for(var n=1;n<=80;n++){ if(sc[n]>mx) mx=sc[n]; if(sc[n]<mn) mn=sc[n]; }
+  var pv=D[id-1], pl=valid(pv)?pv.winningNumbers.list:[], pb=valid(pv)?(pv.winningNumbers.bonus||[]):[], ps=valid(pv)?(pv.winningNumbers.secondChance||[]):[];
+  function nc(n){ return pb.indexOf(n)>=0?' style="color:#ff5c5c"':pl.indexOf(n)>=0?' style="color:#ffe14d"':ps.indexOf(n)>=0?' style="color:#4dff88"':''; }
   var rk=[]; for(var q=1;q<=80;q++) rk.push(q); rk.sort(function(x,y){ return (sc[y]-sc[x])||(x-y); }); var pos={}; rk.forEach(function(n,i){ pos[n]=i+1; });
   if(cut()) h+='<div class="muted" style="color:var(--gold);margin-bottom:6px">🕰️ Τα σκορ όπως ήταν λίγο πριν τις '+hm(d.drawTime)+'· με κίτρινο περίγραμμα όσοι βγήκαν σε αυτή την κλήρωση.</div>';
   var top=rk.slice(0,20), th=dr?top.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
   h+='<div style="margin:4px 0 6px">🔝 <b>Εικοσάδα</b> (οι 20 με το μεγαλύτερο σκορ, με τιρκουάζ περίγραμμα)'+(dr?': βγήκαν <b>'+th+'/20</b> <small class="muted">(η τύχη δίνει 5)</small>':'')+'</div>';
+  if(valid(pv)) h+='<div class="muted" style="margin-bottom:4px">Τελευταία κλήρωση πριν (#'+(id-1)+' · '+hm(pv.drawTime)+'), στο χρώμα του αριθμού: <b style="color:#ffe14d">κίτρινο</b> = βγήκε · <b style="color:#ff5c5c">κόκκινο</b> = μπόνους · <b style="color:#4dff88">πράσινο</b> = 2η ευκαιρία.</div>';
   h+='<div class="muted">Βαθμονόμηση: '+(METH==='hot'?'πιο συχνοί':METH==='cold'?'πιο σπάνιοι':'φθίνουσα '+METH.slice(3).replace('.',','))+' στις '+WN+' προηγούμενες. Μικρός αριθμός κάτω = σειρά (1 = μεγαλύτερο σκορ).</div><div class="sgrid big">';
   for(var n2=1;n2<=80;n2++){ var t=mx>mn?(sc[n2]-mn)/(mx-mn):0, bg='rgba(255,'+Math.round(200-150*t)+','+Math.round(60-40*t)+','+(0.12+0.75*t).toFixed(2)+')';
-    h+='<div style="background:'+bg+(pos[n2]<=20?';outline:3px solid var(--tq);outline-offset:-3px':'')+(dr&&dr.indexOf(n2)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><span>'+n2+'</span><b>'+f2(sc[n2])+'</b><small>#'+pos[n2]+'</small></div>'; }
+    h+='<div style="background:'+bg+(pos[n2]<=20?';outline:3px solid var(--tq);outline-offset:-3px':'')+(dr&&dr.indexOf(n2)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><span'+nc(n2)+'>'+n2+'</span><b>'+f2(sc[n2])+'</b><small>#'+pos[n2]+'</small></div>'; }
   h+='</div><div class="muted" style="margin-top:12px">🔢 <b>Με σειρά σκορ</b>: ο #1 (μεγαλύτερο σκορ) πάνω αριστερά, μετά #2, #3 … — οι δύο πρώτες γραμμές είναι η εικοσάδα. Κίτρινο περίγραμμα = βγήκε.</div><div class="sgrid big">';
   rk.forEach(function(n3,i3){ var t3=mx>mn?(sc[n3]-mn)/(mx-mn):0, bg3='rgba(255,'+Math.round(200-150*t3)+','+Math.round(60-40*t3)+','+(0.12+0.75*t3).toFixed(2)+')';
-    h+='<div style="background:'+bg3+(i3<20?';outline:3px solid var(--tq);outline-offset:-3px':'')+(dr&&dr.indexOf(n3)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><small>#'+(i3+1)+'</small><span>'+n3+'</span><b>'+f2(sc[n3])+'</b></div>'; });
+    h+='<div style="background:'+bg3+(i3<20?';outline:3px solid var(--tq);outline-offset:-3px':'')+(dr&&dr.indexOf(n3)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><small>#'+(i3+1)+'</small><span'+nc(n3)+'>'+n3+'</span><b>'+f2(sc[n3])+'</b></div>'; });
   var ct=cut()||(ACTIVE?ACTIVE.drawId:LATEST+1), ids=dayIds(athDate(d.drawTime)).filter(function(x){ return x<ct&&valid(D[x]); }), tot=0, nn=0, dist={};
   ids.forEach(function(x){ var s2=scores(x); if(!s2) return; var r2=[]; for(var q2=1;q2<=80;q2++) r2.push(q2); r2.sort(function(a,b){ return (s2[b]-s2[a])||(a-b); }); var L=D[x].winningNumbers.list, c=r2.slice(0,20).filter(function(n){ return L.indexOf(n)>=0; }).length; tot+=c; nn++; dist[c]=(dist[c]||0)+1; });
   h+='</div>';
