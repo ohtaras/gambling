@@ -129,6 +129,10 @@ tr.best td{color:var(--gold)}
 .sgrid div.in{box-shadow:inset 0 0 0 2px var(--gold);background:#3a3410}
 .sgrid div.hit{background:var(--yel)} .sgrid div.hit,.sgrid div.hit b{color:#2a2100}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} footer a{color:var(--tq)}
+
+.two{display:block}
+.two .bt{margin:10px 0 2px}
+@media (min-width:1000px){ .wrap{max-width:1500px} .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start} .two .b1 .bt{margin-top:10px} }
 </style>
 </head>
 <body>
@@ -148,6 +152,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <div class="big nums" id="pickNums" style="margin:6px 0">—</div>
     <div class="row"><label class="f">🔎 Έρευνα σε<select id="rng">
       <option value="10">τις 10 τελευταίες κληρώσεις</option><option value="20">τις 20 τελευταίες</option><option value="50">τις 50 τελευταίες</option><option value="100">τις 100 τελευταίες</option><option value="288">τις 288 τελευταίες (24 ώρες)</option>
+      <option value="n1">την επόμενη κλήρωση</option><option value="n2">τις 2 επόμενες</option><option value="n3">τις 3 επόμενες</option><option value="n4">τις 4 επόμενες</option><option value="n5">τις 5 επόμενες</option><option value="n10">τις 10 επόμενες</option><option value="n20">τις 20 επόμενες</option>
       <option value="today" selected>σήμερα</option><option value="yday">χθες</option><option value="both">χθες και σήμερα</option></select></label>
       <button id="srch">🔎 Έρευνα</button><button id="pclr">✖ Καθάρισμα</button></div>
     <div id="sres" style="margin-top:8px"></div>
@@ -159,7 +164,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     </div>
 
     <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v155 · 06/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v156 · 07/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
@@ -201,15 +206,15 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   var top=rk.slice(0,20), th=dr?top.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
   h+='<div style="margin:4px 0 6px">🔝 <b>Εικοσάδα</b> (οι 20 με το μεγαλύτερο σκορ: #1–#20)'+(dr?': βγήκαν <b>'+th+'/20</b> <small class="muted">(η τύχη δίνει 5)</small>':'')+'</div>';
   if(valid(pv)) h+='<div class="muted" style="margin-bottom:4px">Τελευταία κλήρωση πριν (#'+(id-1)+' · '+hm(pv.drawTime)+'), στο χρώμα του αριθμού: <b style="color:#ffe14d">κίτρινο</b> = βγήκε · <b style="color:#ff5c5c">κόκκινο</b> = μπόνους · <b style="color:#4dff88">πράσινο</b> = 2η ευκαιρία.</div>';
-  h+='<div class="muted">Βαθμονόμηση: '+(METH==='hot'?'πιο συχνοί':METH==='cold'?'πιο σπάνιοι':'φθίνουσα '+METH.slice(3).replace('.',','))+' στις '+WN+' προηγούμενες. Μικρός αριθμός κάτω = σειρά (1 = μεγαλύτερο σκορ).</div><div class="sgrid big">';
+  h+='<div class="muted">Βαθμονόμηση: '+(METH==='hot'?'πιο συχνοί':METH==='cold'?'πιο σπάνιοι':'φθίνουσα '+METH.slice(3).replace('.',','))+' στις '+WN+' προηγούμενες. Μικρός αριθμός κάτω = σειρά (1 = μεγαλύτερο σκορ).</div><div class="two"><div class="b1"><div class="muted bt">🔢 Κατά αριθμό</div><div class="sgrid big">';
   for(var n2=1;n2<=80;n2++){ var t=mx>mn?(sc[n2]-mn)/(mx-mn):0, bg='rgba(255,'+Math.round(200-150*t)+','+Math.round(60-40*t)+','+(0.12+0.75*t).toFixed(2)+')';
     h+='<div data-n="'+n2+'" class="'+(PICK.indexOf(n2)>=0?'pk':'')+'" style="background:'+bg+(dr&&dr.indexOf(n2)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><span'+nc(n2)+'>'+n2+'</span><b>'+f2(sc[n2])+'</b><small>#'+pos[n2]+'</small></div>'; }
-  h+='</div><div class="muted" style="margin-top:12px">🔢 <b>Με σειρά σκορ</b>: ο #1 (μεγαλύτερο σκορ) πάνω αριστερά, μετά #2, #3 … — οι δύο πρώτες γραμμές (#1–#20) είναι η εικοσάδα. Κίτρινο περίγραμμα = βγήκε.</div><div class="sgrid big">';
+  h+='</div></div><div class="b2"><div class="muted bt">🏅 <b>Με σειρά σκορ</b>: ο #1 (μεγαλύτερο σκορ) πάνω αριστερά, μετά #2, #3 … — οι δύο πρώτες γραμμές (#1–#20) είναι η εικοσάδα. Κίτρινο περίγραμμα = βγήκε.</div><div class="sgrid big">';
   rk.forEach(function(n3,i3){ var t3=mx>mn?(sc[n3]-mn)/(mx-mn):0, bg3='rgba(255,'+Math.round(200-150*t3)+','+Math.round(60-40*t3)+','+(0.12+0.75*t3).toFixed(2)+')';
     h+='<div data-n="'+n3+'" class="'+(PICK.indexOf(n3)>=0?'pk':'')+'" style="background:'+bg3+(dr&&dr.indexOf(n3)>=0?';box-shadow:inset 0 0 0 6px var(--yel)':'')+'"><small>#'+(i3+1)+'</small><span'+nc(n3)+'>'+n3+'</span><b>'+f2(sc[n3])+'</b></div>'; });
   var ct=cut()||(ACTIVE?ACTIVE.drawId:LATEST+1), ids=dayIds(athDate(d.drawTime)).filter(function(x){ return x<ct&&valid(D[x]); }), tot=0, nn=0, dist={};
   ids.forEach(function(x){ var s2=scores(x); if(!s2) return; var r2=[]; for(var q2=1;q2<=80;q2++) r2.push(q2); r2.sort(function(a,b){ return (s2[b]-s2[a])||(a-b); }); var L=D[x].winningNumbers.list, c=r2.slice(0,20).filter(function(n){ return L.indexOf(n)>=0; }).length; tot+=c; nn++; dist[c]=(dist[c]||0)+1; });
-  h+='</div>';
+  h+='</div></div></div>';
   if(nn) h+='<div class="muted" style="margin-top:8px">📊 Σήμερα μέχρι εδώ ('+nn+' κληρώσεις): η εικοσάδα έπιασε κατά μέσο όρο <b>'+f2(tot/nn)+' / 20</b> (τύχη 5,00) · καλύτερο <b>'+Math.max.apply(null,Object.keys(dist).map(Number))+'/20</b>.</div>';
   $('view').innerHTML=h; $('fInfo').innerHTML='<b>#'+id+'</b><br>'+(d.drawTime?hm(d.drawTime):''); }
 function evalDay(){ var ct=cut(), ids=dayIds(DAY).filter(function(id){ return !ct||id<ct; }), dist=[0,0,0,0,0,0], n=0, win=0;
@@ -239,22 +244,32 @@ function research(){ var K=PICK.length; if(!K){ $('sres').innerHTML='<div class=
   Promise.all([day(addDays(today,-2)),day(yd),day(today)]).then(function(){
     var ids;
     if(/^\d+$/.test(v)){ ids=[]; for(var j=now-(+v);j<now;j++) ids.push(j); }
+    else if(/^n\d+$/.test(v)){ ids=[]; for(var j2=now;j2<now+(+v.slice(1));j2++) ids.push(j2); }
     else { var days=v==='today'?[today]:v==='yday'?[yd]:[yd,today]; ids=[]; days.forEach(function(dd){ ids=ids.concat(dayIds(dd)); }); }
-    ids=ids.filter(function(id){ return id<now&&valid(D[id]); });
+    ids=ids.filter(function(id){ return (v.charAt(0)==='n'||id<now)&&valid(D[id]); });
+    if(v.charAt(0)==='n'&&!cut()){ $('sres').innerHTML='<div class="muted">Οι «επόμενες» κληρώσεις δεν έχουν γίνει ακόμα· πήγαινε πίσω στον χρόνο με ◀ και ξαναπάτα 🔎 Έρευνα.</div>'; return; }
+    if(!ids.length){ $('sres').innerHTML='<div class="muted">Δεν υπάρχουν ακόμα κληρώσεις σε αυτό το διάστημα.</div>'; return; }
     var P=PAYS[K], dist=new Array(K+1).fill(0), win=0, rows=[], set={}; PICK.forEach(function(n){ set[n]=1; });
     var cnt={}; PICK.forEach(function(n){ cnt[n]=0; });
     ids.forEach(function(id){ var L=D[id].winningNumbers.list, c=0; L.forEach(function(n){ if(set[n]){ c++; cnt[n]++; } }); dist[c]++; var w=P[c]||0; win+=w; rows.push([id,c,w]); });
     var n=ids.length, st=n*0.5, net=win-st, mx=Math.max.apply(null,dist.concat([1])), exp=K/4;
-    var lab={'10':'10 τελευταίες κληρώσεις','20':'20 τελευταίες','50':'50 τελευταίες','100':'100 τελευταίες','288':'288 τελευταίες','today':'σήμερα','yday':'χθες','both':'χθες και σήμερα'}[v];
-    var h='<div><b>'+lab+'</b> · '+n+' κληρώσεις'+(cut()?' (μέχρι λίγο πριν τις '+hm(D[now].drawTime)+')':'')+'</div>';
+    var lab={'n1':'η επόμενη κλήρωση','n2':'οι 2 επόμενες','n3':'οι 3 επόμενες','n4':'οι 4 επόμενες','n5':'οι 5 επόμενες','n10':'οι 10 επόμενες','n20':'οι 20 επόμενες','10':'10 τελευταίες κληρώσεις','20':'20 τελευταίες','50':'50 τελευταίες','100':'100 τελευταίες','288':'288 τελευταίες','today':'σήμερα','yday':'χθες','both':'χθες και σήμερα'}[v];
+    var h='<div><b>'+lab+'</b> · '+n+' κληρώσεις'+(cut()?(v.charAt(0)==='n'?' (από τις '+hm(D[now].drawTime)+' και μετά)':' (μέχρι λίγο πριν τις '+hm(D[now].drawTime)+')'):'')+'</div>';
     h+='<div style="font-size:20px;font-weight:800;margin:4px 0">'+f2(n?rows.reduce(function(a,r){return a+r[1];},0)/n:0)+' <small style="font-size:13px;color:var(--muted)">/ '+K+' μέσος όρος (τύχη '+f2(exp)+')</small></div>';
     h+='<div class="muted">Αν την έπαιζες 0,50€ σε κάθε κλήρωση: παίχτηκαν '+eur(st)+' · κέρδη '+eur(win)+' · <b style="color:'+(net>=0?'var(--grn)':'#ff8a8a')+'">'+(net>=0?'+':'')+eur(net)+'</b></div><table style="margin-top:6px">';
     for(var k=K;k>=0;k--) if(dist[k]||P[k]) h+='<tr><td>'+k+'/'+K+(P[k]?' <small class="muted">'+eur(P[k])+'</small>':'')+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:'+((P[k]||0)>0.5?'var(--grn)':'var(--tq)')+';width:'+(dist[k]?Math.max(4,120*dist[k]/mx):0)+'px"></span> '+dist[k]+'</td></tr>';
     h+='</table><div class="muted" style="margin-top:6px">Κάθε αριθμός της στήλης: '+PICK.slice().sort(function(a,b){return a-b;}).map(function(x){ return '<b>'+x+'</b> '+cnt[x]+'×'; }).join(' · ')+' <small>(τύχη '+f2(n/4)+'× ο καθένας)</small></div>';
-    var good=rows.filter(function(r){ return r[2]>0.5; }).reverse().slice(0,12);
-    if(good.length) h+='<div class="muted" style="margin-top:6px">Κληρώσεις με κέρδος: '+good.map(function(r){ return (athDate(D[r[0]].drawTime)!==today?fday(D[r[0]].drawTime)+' ':'')+hm(D[r[0]].drawTime)+' <b>'+r[1]+'/'+K+'</b>'; }).join(' · ')+'</div>';
+    var lvls=[]; for(var k2=K;k2>=0;k2--) if(P[k2]) lvls.push(k2);
+    h+='<div style="margin-top:10px"><b>🏆 Αναλυτικά οι κληρώσεις που κερδίζουν</b></div>';
+    lvls.forEach(function(k3){ var rr=rows.filter(function(r){ return r[1]===k3; }).reverse(); if(!rr.length) return;
+      h+='<div style="margin-top:6px"><b style="color:var(--grn)">'+k3+'/'+K+'</b> · '+eur(P[k3])+' · '+rr.length+(rr.length===1?' κλήρωση':' κληρώσεις')+'</div><table>';
+      rr.forEach(function(r){ var L=D[r[0]].winningNumbers.list, hitN=PICK.filter(function(x){ return L.indexOf(x)>=0; }).sort(function(a,b){return a-b;});
+        h+='<tr class="go" data-go="'+r[0]+'"><td>'+fday(D[r[0]].drawTime)+' '+hm(D[r[0]].drawTime)+'</td><td><small class="muted">#'+r[0]+'</small></td><td class="nums"><b style="color:var(--yel)">'+hitN.join(' ')+'</b></td></tr>'; });
+      h+='</table>'; });
+    if(!lvls.some(function(k4){ return dist[k4]; })) h+='<div class="muted">Καμία κερδοφόρα κλήρωση σε αυτό το διάστημα.</div>';
     $('sres').innerHTML=h; }); }
-$('srch').onclick=research; $('pclr').onclick=function(){ PICK=[]; savePick(); [].forEach.call(document.querySelectorAll('.sgrid div.pk'),function(el){ el.classList.remove('pk'); }); renderPick(); $('sres').innerHTML=''; };
+$('srch').onclick=research;
+$('sres').addEventListener('click',function(e){ var tr=e.target.closest('tr[data-go]'); if(!tr) return; var id=+tr.dataset.go, ad=athDate(D[id].drawTime); SEL=id>LATEST?null:id; (ad!==DAY?setDay(ad):Promise.resolve(renderAll())).then(function(){ $('view').scrollIntoView({behavior:'smooth'}); }); }); $('pclr').onclick=function(){ PICK=[]; savePick(); [].forEach.call(document.querySelectorAll('.sgrid div.pk'),function(el){ el.classList.remove('pk'); }); renderPick(); $('sres').innerHTML=''; };
 renderPick();
 function renderAll(){ renderView(); status(); }
 function loadDay(ad){ $('dot').classList.add('busy'); return Promise.all([day(addDays(ad,-1)),day(ad)]).then(function(){ $('dot').classList.remove('busy'); }); }
