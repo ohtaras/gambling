@@ -164,8 +164,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <label class="f">⚖️ Τρόπος<select id="vM"><option value="dec0.9">Φθίνουσα 0,9 (1 · 0,9 · 0,81 …)</option><option value="dec0.8">Φθίνουσα 0,8</option><option value="dec0.7">Φθίνουσα 0,7</option><option value="dec0.5">Φθίνουσα 0,5</option><option value="hot">Πιο συχνοί</option><option value="cold">Πιο σπάνιοι</option></select></label></div>
     </div>
 
-    <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v173 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+    <div id="fbar"><button id="fPrev10" aria-label="10 πίσω" style="font-size:13px">−10</button><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNext10" aria-label="10 μπροστά" style="font-size:13px">+10</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v174 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
@@ -219,7 +219,7 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   ids.forEach(function(x){ var s2=scores(x); if(!s2) return; var r2=[]; for(var q2=1;q2<=80;q2++) r2.push(q2); r2.sort(function(a,b){ return (s2[b]-s2[a])||(a-b); }); var L=D[x].winningNumbers.list, c=r2.slice(0,20).filter(function(n){ return L.indexOf(n)>=0; }).length; tot+=c; nn++; dist[c]=(dist[c]||0)+1; });
   h+='</div></div></div>';
   if(nn) h+='<div class="muted" style="margin-top:8px">📊 Σήμερα μέχρι εδώ ('+nn+' κληρώσεις): η εικοσάδα έπιασε κατά μέσο όρο <b>'+f2(tot/nn)+' / 20</b> (τύχη 5,00) · καλύτερο <b>'+Math.max.apply(null,Object.keys(dist).map(Number))+'/20</b>.</div>';
-  $('view').innerHTML=h; if(typeof renderPick==='function') renderPick(); $('fInfo').innerHTML='μετά την <b>#'+(id-1)+'</b><br>'+(D[id-1]&&D[id-1].drawTime?hm(D[id-1].drawTime):''); }
+  $('view').innerHTML=h; if(typeof renderPick==='function') renderPick(); $('fInfo').innerHTML='μετά τις <b>'+(D[id-1]&&D[id-1].drawTime?hm(D[id-1].drawTime):'')+'</b><br><small style="font-size:10.5px;opacity:.8">#'+(id-1)+'</small>'; }
 function evalDay(){ var ct=cut(), ids=dayIds(DAY).filter(function(id){ return !ct||id<ct; }), dist=[0,0,0,0,0,0], n=0, win=0;
   ids.forEach(function(id){ var dr=drOf(id), sc=scores(id); if(!dr||!sc) return; var c=pick(sc).filter(function(x){ return dr.indexOf(x)>=0; }).length; dist[c]++; n++; win+=PAY[c]||0; });
   return {dist:dist,n:n,win:win}; }
@@ -321,9 +321,9 @@ function loadDay(ad){ $('dot').classList.add('busy'); return Promise.all([day(ad
 function setDay(ad){ DAY=ad; $('vDay').value=ad; return loadDay(ad).then(renderAll); }
 function status(){ var ct=cut(); if(ct&&D[ct]){ $('st').innerHTML='🕰️ <b>Πίσω στον χρόνο:</b> λίγο πριν την κλήρωση #'+ct+' ('+fday(D[ct].drawTime)+' '+hm(D[ct].drawTime)+') · ⏱ για το τώρα'; return; }
   $('st').textContent='Τελευταία κλήρωση #'+LATEST+(D[LATEST]?' στις '+hm(D[LATEST].drawTime):'')+(ACTIVE?' · επόμενη στις '+hm(ACTIVE.drawTime):'')+' · ενημερώνεται μόνη της'; }
-function step(k){ var id=(SEL||(ACTIVE?ACTIVE.drawId:LATEST))+k, max=ACTIVE?ACTIVE.drawId:LATEST; if(id>max) return; var d=D[id];
+function step(k){ var cur0=SEL||(ACTIVE?ACTIVE.drawId:LATEST), id=cur0+k, max=ACTIVE?ACTIVE.drawId:LATEST; if(id>max) id=max; if(id===cur0) return; var d=D[id];
   (d&&d.drawTime&&D[id-WN]?Promise.resolve():fetch(API+'/'+id).then(function(r){return r.json();}).then(function(x){ keep(x); return loadDay(athDate(x.drawTime)); })).then(function(){ SEL=id>=(ACTIVE?ACTIVE.drawId:LATEST+1)?null:id; var ad=athDate(D[id].drawTime); if(ad!==DAY) return setDay(ad); renderAll(); }); }
-$('fPrev').onclick=function(){ step(-1); }; $('fNext').onclick=function(){ step(1); };
+$('fPrev').onclick=function(){ step(-1); }; $('fNext').onclick=function(){ step(1); }; $('fPrev10').onclick=function(){ step(-10); }; $('fNext10').onclick=function(){ step(10); };
 $('fNow').onclick=function(){ SEL=null; var td=athDate(Date.now()); if(DAY!==td) setDay(td); else renderAll(); };
 (function(){ var h=''; for(var w=3;w<=50;w++) h+='<option value="'+w+'">'+w+'</option>'; $('vWN').innerHTML=h; })();
 $('vWN').value=String(WN); $('vM').value=METH;
