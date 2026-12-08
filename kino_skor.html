@@ -168,7 +168,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     </div>
 
     <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v166 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v167 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
@@ -206,6 +206,8 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   var pv=D[id-1], pl=valid(pv)?pv.winningNumbers.list:[], pb=valid(pv)?(pv.winningNumbers.bonus||[]):[], ps=valid(pv)?(pv.winningNumbers.secondChance||[]):[];
   function nc(n){ return pb.indexOf(n)>=0?' style="color:#ff5c5c"':pl.indexOf(n)>=0?' style="color:#ffe14d"':ps.indexOf(n)>=0?' style="color:#4dff88"':''; }
   var rk=[]; for(var q=1;q<=80;q++) rk.push(q); rk.sort(function(x,y){ return (sc[y]-sc[x])||(x-y); }); var pos={}; rk.forEach(function(n,i){ pos[n]=i+1; }); CURRK=rk.slice(); CURID=id;
+  if(!cut()&&!dr&&d.drawTime){ h+='<div style="background:#123;border:1px solid var(--gold);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:15px">🎯 Αυτός ο πίνακας είναι για να παίξεις στην κλήρωση των <b style="color:var(--gold)">'+hm(d.drawTime)+'</b></div>';
+    if(Date.now()>=d.drawTime) h+='<div style="background:#3a1616;border:1px solid #ff8a8a;border-radius:8px;padding:6px 8px;margin-bottom:6px">⏳ Η κλήρωση των <b>'+hm(d.drawTime)+'</b> γίνεται τώρα. Ο πίνακας για την επόμενη (<b>'+hm(d.drawTime+300000)+'</b>) θα εμφανιστεί μόλις έρθει το αποτέλεσμα (1–2 λεπτά). <b>Μην παίξεις για τις '+hm(d.drawTime+300000)+' από αυτόν τον πίνακα.</b></div>'; }
   if(cut()) h+='<div class="muted" style="color:var(--gold);margin-bottom:6px">🕰️ Τα σκορ όπως ήταν λίγο πριν τις '+hm(d.drawTime)+'· με κίτρινο περίγραμμα όσοι βγήκαν σε αυτή την κλήρωση.</div>';
   var top=rk.slice(0,20), th=dr?top.filter(function(n){ return dr.indexOf(n)>=0; }).length:null;
   h+='<div style="margin:4px 0 6px">🔝 <b>Εικοσάδα</b> (οι 20 με το μεγαλύτερο σκορ: #1–#20)'+(dr?': βγήκαν <b>'+th+'/20</b> <small class="muted">(η τύχη δίνει 5)</small>':'')+'</div>';
