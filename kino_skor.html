@@ -212,7 +212,7 @@ function renderView(){ var id=SEL||(ACTIVE?ACTIVE.drawId:LATEST), d=D[id]; if(!d
   h+='<div class="muted">Βαθμονόμηση: '+(METH==='hot'?'πιο συχνοί':METH==='cold'?'πιο σπάνιοι':'φθίνουσα '+METH.slice(3).replace('.',','))+' στις '+WN+' προηγούμενες. Μικρός αριθμός κάτω = σειρά (1 = μεγαλύτερο σκορ).</div><div class="two"><div class="b1"><div class="muted bt">🔢 Κατά αριθμό</div><div class="sgrid big">';
   for(var n2=1;n2<=80;n2++){ var t=mx>mn?(sc[n2]-mn)/(mx-mn):0, bg='rgba(255,'+Math.round(200-150*t)+','+Math.round(60-40*t)+','+(0.12+0.75*t).toFixed(2)+')';
     h+='<div data-r="'+n2+'" class="'+(PPOS.indexOf(n2)>=0?'pk':'')+'" style="background:'+bg+''+'"><span'+nc(n2)+'>'+n2+'</span><b>'+f2(sc[n2])+'</b><small>#'+pos[n2]+'</small></div>'; }
-  h+='</div></div><div class="b2"><div class="muted bt">🏅 <b>Με σειρά σκορ</b>: ο #1 (μεγαλύτερο σκορ) πάνω αριστερά, μετά #2, #3 … — οι δύο πρώτες γραμμές (#1–#20) είναι η εικοσάδα. Κίτρινο περίγραμμα = βγήκε.</div><div class="sgrid big">';
+  h+='</div></div><div class="b2"><div class="muted bt">🏅 <b>Με σειρά σκορ</b>: ο #1 (μεγαλύτερο σκορ) πάνω αριστερά, μετά #2, #3 … — οι δύο πρώτες γραμμές (#1–#20) είναι η εικοσάδα.</div><div class="sgrid big">';
   rk.forEach(function(n3,i3){ var t3=mx>mn?(sc[n3]-mn)/(mx-mn):0, bg3='rgba(255,'+Math.round(200-150*t3)+','+Math.round(60-40*t3)+','+(0.12+0.75*t3).toFixed(2)+')';
     h+='<div data-r="'+(i3+1)+'" class="'+(PPOS.indexOf(i3+1)>=0?'pk':'')+'" style="background:'+bg3+''+'"><small>#'+(i3+1)+'</small><span'+nc(n3)+'>'+n3+'</span><b>'+f2(sc[n3])+'</b></div>'; });
   var ct=cut()||(ACTIVE?ACTIVE.drawId:LATEST+1), ids=dayIds(athDate(d.drawTime)).filter(function(x){ return x<ct&&valid(D[x]); }), tot=0, nn=0, dist={};
