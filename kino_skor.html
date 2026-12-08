@@ -150,12 +150,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     <h2>🧾 Η στήλη μου</h2>
     <div class="muted">Πατάς <b>θέσεις</b> σε όποιον πίνακα θέλεις: η θέση 2 του πρώτου πίνακα είναι η θέση #2 του δεύτερου, και ανάβουν μαζί. Η στήλη σου είναι πάντα από τον <b>δεύτερο πίνακα</b>: οι αριθμοί που βρίσκονται σε αυτές τις θέσεις της σειράς στην κλήρωση που βλέπεις· η έρευνα ελέγχει <b>αυτούς τους αριθμούς</b>. 1 έως 12 θέσεις· ξαναπάτα για να βγει.</div>
     <div class="big nums" id="pickNums" style="margin:6px 0">—</div>
-    <div class="row"><label class="f">📋 Παίρνω τον αριθμό από<select id="rngB">
-      <option value="cur">τον πίνακα που βλέπω</option><option value="10">οι 10 τελευταίοι</option><option value="20">οι 20 τελευταίοι</option><option value="50">οι 50 τελευταίοι</option><option value="100">οι 100 τελευταίοι</option><option value="288">οι 288 τελευταίοι (24 ώρες)</option><option value="today">όλοι οι σημερινοί</option><option value="yday">όλοι οι χθεσινοί</option><option value="both">χθες και σήμερα</option></select></label>
-      <label class="f">▶ Και κοιτάω<select id="rngX"><option value="1">την επόμενη κλήρωση</option><option value="2">τις 2 επόμενες</option><option value="3">τις 3 επόμενες</option><option value="5">τις 5 επόμενες</option><option value="10">τις 10 επόμενες</option><option value="20">τις 20 επόμενες</option><option value="50">τις 50 επόμενες</option><option value="100">τις 100 επόμενες</option><option value="288">τις 288 επόμενες (24 ώρες)</option></select></label>
-      </div><div class="muted" style="font-size:12px;margin:4px 0"><b>Παράδειγμα:</b> πας πίσω με ◀ 100 κληρώσεις, πατάς τη θέση #4 (έχει π.χ. το 35) → «τον πίνακα που βλέπω» + «τις 100 επόμενες» → <b>🔎 Έρευνα αριθμών</b>: βλέπεις σε ποιες από τις 100 επόμενες κληρώσεις βγήκε το 35.<br>Με «οι 100 τελευταίοι πίνακες» + <b>🏅 Αξιολόγηση θέσεων</b>: για καθέναν από τους 100 πίνακες παίρνεται ο αριθμός που είχε <b>τότε</b> η θέση και ελέγχεται στις επόμενες.</div><div class="row"><button id="srch">🔎 Έρευνα αριθμών</button><button id="srchP">🏅 Αξιολόγηση θέσεων</button><button id="pclr">✖ Καθάρισμα</button></div>
+    <div class="row"><label class="f">📍 Ξεκινάω από<select id="rngB"><option value="cur">τον πίνακα που βλέπω</option><option value="10">10 κληρώσεις πίσω</option><option value="20">20 κληρώσεις πίσω</option><option value="50">50 κληρώσεις πίσω</option><option value="100">100 κληρώσεις πίσω</option><option value="288">288 κληρώσεις πίσω (24 ώρες)</option><option value="today">την αρχή της ημέρας</option><option value="yday">την αρχή της χθεσινής</option></select></label>
+      <label class="f">▶ Και κοιτάω<select id="rngX"><option value="1">την επόμενη κλήρωση</option><option value="2">τις 2 επόμενες</option><option value="3">τις 3 επόμενες</option><option value="5">τις 5 επόμενες</option><option value="10">τις 10 επόμενες</option><option value="20">τις 20 επόμενες</option><option value="50">τις 50 επόμενες</option><option value="100">τις 100 επόμενες</option><option value="288">τις 288 επόμενες</option><option value="all">όλες μέχρι τώρα</option></select></label>
+      </div><div class="muted" style="font-size:12px;margin:4px 0"><b>🔎 Έρευνα αριθμών</b>: οι αριθμοί που έχουν οι θέσεις σου στον πίνακα από όπου ξεκινάς μένουν <b>σταθεροί</b> και ελέγχονται σε όλες τις επόμενες κληρώσεις.<br><b>🏅 Αξιολόγηση θέσεων</b>: πριν από <b>κάθε</b> επόμενη κλήρωση ξαναδιαβάζω τι αριθμό έχει τότε η θέση (αλλάζει) και ελέγχω αυτόν στην αμέσως επόμενη κλήρωση.</div><div class="row"><button id="srch">🔎 Έρευνα αριθμών</button><button id="srchP">🏅 Αξιολόγηση θέσεων</button><button id="pclr">✖ Καθάρισμα</button></div>
     <div class="row" style="margin-top:8px"><label class="f">🏆 Βρες τις καλύτερες<select id="bK"><option value="2">2 θέσεις</option><option value="3">3 θέσεις</option><option value="4" selected>4 θέσεις</option><option value="5">5 θέσεις</option><option value="6">6 θέσεις</option></select></label>
-      <button id="bestBtn">🏆 Βρες στους «Πίνακες»</button><button id="histBtn">📜 Οι 4 καλύτερες όλου του ιστορικού</button></div>
+      <button id="bestBtn">🏆 Βρες (από «📍 Ξεκινάω από» μέχρι τώρα)</button><button id="histBtn">📜 Οι 4 καλύτερες όλου του ιστορικού</button></div>
     <div id="bres" class="muted" style="margin-top:6px"></div>
     <div id="sres" style="margin-top:8px"></div>
   </div>
@@ -166,7 +165,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px} foot
     </div>
 
     <div id="fbar"><button id="fPrev" aria-label="Προηγούμενη">◀</button><div class="fi" id="fInfo">…</div><button id="fNext" aria-label="Επόμενη">▶</button><button id="fNow" aria-label="Τώρα">⏱</button></div>
-  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v171 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
+  <footer><b>ΟΧΤΑΡΑΣ &amp; ΠΕΤΡΟΠΟΥΛΟΣ</b> · Allwyn πρακτορείο · Πάτρα · έκδοση v172 · 08/12/2026 · <a href="index.html">🏠 Αρχική</a> · <a href="general.html">🗂️ General</a> · <a href="kino_vathmos.html">⚖️ Βαθμονόμηση</a></footer>
 </div>
 <script>
 (function(){
@@ -251,41 +250,38 @@ document.addEventListener('click',function(e){ var cr=e.target.closest('.sgrid d
   if(i>=0) PICK.splice(i,1); else { if(PICK.length>=12) return; PICK.push(n); }
   savePick(); [].forEach.call(document.querySelectorAll('.sgrid div[data-n="'+n+'"]'),function(el){ el.classList.toggle('pk',PICK.indexOf(n)>=0); }); renderPick(); $('sres').innerHTML=''; });
 function research(PM){ PM=PM===true; var K=PPOS.length; if(!K){ $('sres').innerHTML='<div class="muted">Διάλεξε πρώτα θέσεις στον πίνακα.</div>'; return; }
-  var vb=$('rngB').value, X=+$('rngX').value, now=cut()||(ACTIVE?ACTIVE.drawId:LATEST+1), today=athDate(D[now]&&D[now].drawTime?D[now].drawTime:Date.now()), yd=addDays(today,-1);
+  var vb=$('rngB').value, vx=$('rngX').value, now=cut()||(ACTIVE?ACTIVE.drawId:LATEST+1), today=athDate(D[now]&&D[now].drawTime?D[now].drawTime:Date.now()), yd=addDays(today,-1);
   $('sres').innerHTML='<div class="muted">⏳ Φόρτωση κληρώσεων…</div>';
   Promise.all([day(addDays(today,-2)),day(yd),day(today)]).then(function(){
-    var boards=[];
-    if(vb==='cur') boards=[CURID||now];
-    else if(/^\d+$/.test(vb)){ for(var j=now-(+vb);j<now;j++) boards.push(j); }
-    else { (vb==='today'?[today]:vb==='yday'?[yd]:[yd,today]).forEach(function(dd){ boards=boards.concat(dayIds(dd)); }); boards=boards.filter(function(id){ return id<now; }); }
-    function rankOf(b){ var s2=scores(b); if(!s2) return null; var r2=[]; for(var q=1;q<=80;q++) r2.push(q); r2.sort(function(x,y){ return (s2[y]-s2[x])||(x-y); }); return r2; }
-    var FIX=CURRK?PPOS.map(function(p){ return CURRK[p-1]; }):[];
-    var plays=[], seen={}, pending=0, nb=0;
-    boards.forEach(function(bd){ var col; if(PM){ var r=rankOf(bd); if(!r) return; col=PPOS.map(function(p){ return r[p-1]; }); } else col=FIX;
-      var got=false; for(var k=0;k<X;k++){ var t=bd+k; if(!PM){ if(seen[t]) continue; seen[t]=1; } if(!valid(D[t])){ pending++; continue; } plays.push([t,col,bd,k]); got=true; } if(got) nb++; });
+    var b0; if(vb==='cur') b0=CURID||now; else if(/^\d+$/.test(vb)) b0=now-(+vb); else { var di=dayIds(vb==='today'?today:yd); b0=di.length?di[0]:now; }
+    var X=vx==='all'?Math.max(1,LATEST+1-b0):+vx;
+    function rankOf(t){ var s2=scores(t); if(!s2) return null; var r2=[]; for(var q=1;q<=80;q++) r2.push(q); r2.sort(function(x,y){ return (s2[y]-s2[x])||(x-y); }); return r2; }
     var bt=function(id){ return D[id]&&D[id].drawTime?hm(D[id].drawTime):'#'+id; };
-    if(!plays.length){ $('sres').innerHTML='<div class="muted">⏳ '+(vb==='cur'?'Είσαι μετά την τελευταία κλήρωση (#'+(boards[0]-1)+') · η επόμενη (#'+boards[0]+', '+bt(boards[0])+') δεν έχει γίνει ακόμα. Ξαναπάτα όταν βγει, ή πήγαινε πίσω με ◀ (π.χ. 100 κληρώσεις) και διάλεξε «τις 100 επόμενες».':'Δεν υπάρχουν ακόμα κληρώσεις σε αυτό το διάστημα.')+'</div>'; return; }
-    var P=PAYS[K], dist=new Array(K+1).fill(0), win=0, rows=[], cnt={}, bwin={};
+    var r0=rankOf(b0); if(!r0){ $('sres').innerHTML='<div class="muted">Λείπουν κληρώσεις για αυτόν τον πίνακα.</div>'; return; }
+    var FIX=PPOS.map(function(p){ return r0[p-1]; });
+    var plays=[], pending=0;
+    for(var k=0;k<X;k++){ var t=b0+k; if(!valid(D[t])){ pending++; continue; } var col=FIX; if(PM){ var rt=rankOf(t); if(!rt) continue; col=PPOS.map(function(p){ return rt[p-1]; }); } plays.push([t,col,PM?t:b0,k]); }
+    var startLab='μετά την #'+(b0-1)+' ('+bt(b0-1)+')';
+    if(!plays.length){ $('sres').innerHTML='<div class="muted">⏳ Ξεκινάς '+startLab+' · η επόμενη (#'+b0+', '+bt(b0)+') δεν έχει γίνει ακόμα. Ξαναπάτα όταν βγει, ή διάλεξε «📍 Ξεκινάω από: 100 κληρώσεις πίσω» (ή πήγαινε πίσω με ◀).</div>'; return; }
+    var P=PAYS[K], dist=new Array(K+1).fill(0), win=0, rows=[], cnt={};
     if(!PM) FIX.forEach(function(x){ cnt[x]=0; }); else PPOS.forEach(function(p){ cnt['#'+p]=0; });
-    plays.forEach(function(pl){ var id=pl[0], L=D[id].winningNumbers.list, col=pl[1], c=0, hn=[]; col.forEach(function(x,ix){ if(L.indexOf(x)>=0){ c++; hn.push(x); cnt[PM?'#'+PPOS[ix]:x]++; } }); dist[c]++; var w=P[c]||0; win+=w; if(w>0) bwin[pl[2]]=1; rows.push([id,c,w,hn,col,pl[2],pl[3]]); });
-    var n=plays.length, st=n*0.5, net=win-st, mx=Math.max.apply(null,dist.concat([1])), exp=K/4;
-    var labB={'cur':'ο πίνακας μετά την #'+(boards[0]-1)+' ('+bt(boards[0]-1)+')','10':'οι 10 τελευταίοι πίνακες','20':'οι 20 τελευταίοι πίνακες','50':'οι 50 τελευταίοι πίνακες','100':'οι 100 τελευταίοι πίνακες','288':'οι 288 τελευταίοι πίνακες','today':'οι σημερινοί πίνακες','yday':'οι χθεσινοί πίνακες','both':'οι πίνακες χθες και σήμερα'}[vb];
-    var labX=X===1?'στην επόμενη κλήρωση':'στις '+X+' επόμενες κληρώσεις';
-    var h='<div>'+(PM?'🏅 Θέσεις <b>'+PPOS.slice().sort(function(a,b){return a-b;}).map(function(x){ return '#'+x; }).join(' ')+'</b>':'Στήλη <b>'+FIX.slice().sort(function(a,b){return a-b;}).join(' ')+'</b> (σταθεροί αριθμοί)')+' · <b>'+labB+'</b> · '+(X===1?'στην επόμενη κλήρωση':'στις '+X+' επόμενες κληρώσεις')+' · <b>'+n+'</b> παιξίματα'+(PM&&nb>1?' από '+nb+' πίνακες':'')+(pending?' <small class="muted">('+pending+' δεν έχουν γίνει ακόμα)</small>':'')+'</div>';
-    h+='<div style="font-size:20px;font-weight:800;margin:4px 0">'+f2(rows.reduce(function(a,r){return a+r[1];},0)/n)+' <small style="font-size:13px;color:var(--muted)">/ '+K+' μέσος όρος ανά παίξιμο (τύχη '+f2(exp)+')</small></div>';
-    h+='<div class="muted">Με 0,50€ σε κάθε παίξιμο: παίχτηκαν '+eur(st)+' · κέρδη '+eur(win)+' · <b style="color:'+(net>=0?'var(--grn)':'#ff8a8a')+'">'+(net>=0?'+':'')+eur(net)+'</b>'+(PM&&nb>1&&X>1?' · πίνακες που κέρδισαν τουλάχιστον μία φορά: <b>'+Object.keys(bwin).length+'/'+nb+'</b>':'')+'</div><table style="margin-top:6px">';
+    plays.forEach(function(pl){ var id=pl[0], L=D[id].winningNumbers.list, col=pl[1], c=0, hn=[]; col.forEach(function(x,ix){ if(L.indexOf(x)>=0){ c++; hn.push(x); cnt[PM?'#'+PPOS[ix]:x]++; } }); dist[c]++; var w=P[c]||0; win+=w; rows.push([id,c,w,hn,col,pl[2],pl[3]]); });
+    var n=plays.length, st=n*0.5, net=win-st, mx=Math.max.apply(null,dist.concat([1])), exp=K/4, pos=PPOS.slice().sort(function(a,b){return a-b;}).map(function(x){ return '#'+x; }).join(' ');
+    var labX=vx==='all'?'όλες τις επόμενες μέχρι τώρα':X===1?'την επόμενη κλήρωση':'τις '+X+' επόμενες κληρώσεις';
+    var h='<div>'+(PM?'🏅 Θέσεις <b>'+pos+'</b> · ξεκινώντας '+startLab+' · σε '+labX+', κάθε φορά με τον αριθμό που είχε <b>τότε</b> η θέση':'🔎 Αριθμοί <b>'+FIX.slice().sort(function(a,b){return a-b;}).join(' ')+'</b> <small class="muted">(θέσεις '+pos+' του πίνακα '+startLab+')</small> · σταθεροί σε '+labX)+' · <b>'+n+'</b> κληρώσεις'+(pending?' <small class="muted">('+pending+' δεν έχουν γίνει ακόμα)</small>':'')+'</div>';
+    h+='<div style="font-size:20px;font-weight:800;margin:4px 0">'+f2(rows.reduce(function(a,r){return a+r[1];},0)/n)+' <small style="font-size:13px;color:var(--muted)">/ '+K+' μέσος όρος ανά κλήρωση (τύχη '+f2(exp)+')</small></div>';
+    h+='<div class="muted">Με 0,50€ σε κάθε κλήρωση: παίχτηκαν '+eur(st)+' · κέρδη '+eur(win)+' · <b style="color:'+(net>=0?'var(--grn)':'#ff8a8a')+'">'+(net>=0?'+':'')+eur(net)+'</b></div><table style="margin-top:6px">';
     for(var k5=K;k5>=0;k5--) if(dist[k5]||P[k5]) h+='<tr><td>'+k5+'/'+K+(P[k5]?' <small class="muted">'+eur(P[k5])+'</small>':'')+'</td><td><span style="display:inline-block;height:9px;border-radius:5px;background:'+((P[k5]||0)>0.5?'var(--grn)':'var(--tq)')+';width:'+(dist[k5]?Math.max(4,120*dist[k5]/mx):0)+'px"></span> '+dist[k5]+'</td></tr>';
     h+='</table><div class="muted" style="margin-top:6px">'+(PM?'Κάθε θέση: ':'Κάθε αριθμός: ')+(PM?PPOS.slice().sort(function(a,b){return a-b;}).map(function(x){ return '<b>#'+x+'</b> '+cnt['#'+x]+'×'; }):FIX.slice().sort(function(a,b){return a-b;}).map(function(x){ return '<b>'+x+'</b> '+cnt[x]+'×'; })).join(' · ')+' <small>(τύχη '+f2(n/4)+'× ο καθένας)</small></div>';
-    if(vb==='cur'&&X>1){ var fs=(PM?PPOS:FIX).map(function(x,ix){ var f=null; rows.forEach(function(r){ if(f===null&&r[3].indexOf(r[4][ix])>=0) f=r; }); return '<b>'+(PM?'#'+x+' ('+r0(ix)+')':x)+'</b>: '+(f?'πρώτη φορά στην <b style="color:var(--gold)">'+(f[6]+1)+'η</b> κλήρωση μετά ('+hm(D[f[0]].drawTime)+')':'δεν βγήκε'); }); h+='<div style="margin-top:6px">⏱ '+fs.join(' · ')+'</div>'; }
-    function r0(ix){ return rows.length?rows[0][4][ix]:''; }
+    if(!PM){ var fs=FIX.map(function(x){ var f=null; rows.forEach(function(r){ if(f===null&&r[3].indexOf(x)>=0) f=r; }); return '<b>'+x+'</b>: '+(f?'πρώτη φορά στην <b style="color:var(--gold)">'+(f[6]+1)+'η</b> κλήρωση μετά ('+bt(f[0])+')':'δεν βγήκε'); }); h+='<div style="margin-top:6px">⏱ '+fs.join(' · ')+'</div>'; }
     var lvls=[]; for(var k2=K;k2>=0;k2--) if(P[k2]) lvls.push(k2);
-    h+='<div style="margin-top:10px"><b>🏆 Αναλυτικά τα παιξίματα που κερδίζουν</b>'+(PM?'<div class="muted" style="font-size:12px">Αριστερά η κλήρωση όπου βγήκε ο αριθμός· από κάτω ο πίνακας από τον οποίο τον πήρες («πίνακας μετά την #…» = η αμέσως προηγούμενη κλήρωση). Πάτα τη γραμμή για να δεις εκείνον τον πίνακα.</div>':'')+'</div>';
+    h+='<div style="margin-top:10px"><b>🏆 Αναλυτικά οι κληρώσεις που κερδίζουν</b>'+(PM?'<div class="muted" style="font-size:12px">Αριστερά η κλήρωση· από κάτω ο πίνακας (η αμέσως προηγούμενη κλήρωση) από όπου πάρθηκε ο αριθμός της θέσης. Πάτα τη γραμμή για να δεις εκείνον τον πίνακα.</div>':'')+'</div>';
     lvls.forEach(function(k3){ var rr=rows.filter(function(r){ return r[1]===k3; }).reverse(); if(!rr.length) return;
       h+='<div style="margin-top:6px"><b style="color:var(--grn)">'+k3+'/'+K+'</b> · '+eur(P[k3])+' · '+rr.length+(rr.length===1?' φορά':' φορές')+'</div><table>';
       rr.forEach(function(r){ var hitN=r[3].slice().sort(function(a,b){return a-b;});
-        h+='<tr class="go" data-go="'+(PM?r[5]:r[0])+'"><td>'+fday(D[r[0]].drawTime)+' '+hm(D[r[0]].drawTime)+'</td><td><small class="muted">#'+r[0]+'</small>'+(PM?'<br><small class="muted">πίνακας μετά την #'+(r[5]-1)+' ('+bt(r[5]-1)+')</small>':'')+(vb==='cur'&&X>1?'<br><small style="color:var(--gold)">'+(r[6]+1)+'η κλήρωση μετά</small>':'')+'</td><td class="nums"><b style="color:var(--yel)">'+hitN.join(' ')+'</b>'+(PM?' <small class="muted">από '+r[4].slice().sort(function(a,b){return a-b;}).join(' ')+'</small>':'')+'</td></tr>'; });
+        h+='<tr class="go" data-go="'+r[5]+'"><td>'+fday(D[r[0]].drawTime)+' '+hm(D[r[0]].drawTime)+'</td><td><small class="muted">#'+r[0]+'</small><br><small style="color:var(--gold)">'+(r[6]+1)+'η κλήρωση μετά</small>'+(PM?'<br><small class="muted">πίνακας μετά την #'+(r[0]-1)+' ('+bt(r[0]-1)+')</small>':'')+'</td><td class="nums"><b style="color:var(--yel)">'+hitN.join(' ')+'</b>'+(PM||K>1?' <small class="muted">από '+r[4].slice().sort(function(a,b){return a-b;}).join(' ')+'</small>':'')+'</td></tr>'; });
       h+='</table>'; });
-    if(!lvls.some(function(k4){ return dist[k4]; })) h+='<div class="muted">Κανένα κερδοφόρο παίξιμο σε αυτό το διάστημα.</div>';
+    if(!lvls.some(function(k4){ return dist[k4]; })) h+='<div class="muted">Καμία κερδοφόρα κλήρωση σε αυτό το διάστημα.</div>';
     $('sres').innerHTML=h; }); }
 /* ---------- 🏆 οι καλύτερες θέσεις: ποιες K θέσεις της σειράς έφεραν τα περισσότερα K/K στην επόμενη κλήρωση ---------- */
 var HISTBEST=[32,45,60,80];
